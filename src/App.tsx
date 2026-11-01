@@ -2,14 +2,14 @@ import { useState, useEffect, useLayoutEffect } from 'react';
 import LoginPage from '@/pages/LoginPage';
 import QueuePage from '@/pages/QueuePage';
 import ThemePage from '@/pages/ThemePage';
-import { type UserState, type ThemeName } from '@/types';
+import { type User, type ThemeName } from '@/types';
 
 //Authenticated Page can either be queue page or themes page, login page is excluded since it is not an authenticated page
 type Page = 'queue' | 'themes';
 
 export default function App() {
   //User and practiceCode are null at start
-  const [user, setUser] = useState<UserState | null>(null);
+  const [user, setUser] = useState<User | null>(null);
   const [practiceCode, setPracticeCode] = useState<string | null>(null);
   //Loading useState since I am doing a fetch request
   const [loading, setLoading] = useState(true)
@@ -29,11 +29,10 @@ export default function App() {
         throw new Error("Not authenticated")
       }
       const data = await response.json()
-      //Data also includes UUID, username, and isAdmin to construct user object to later set my user use state as
-      const user = {
+      //Data includes UUID and username to construct user object to later set my user use state as
+      const user : User = {
         id: data.uuid,
         username: data.username,
-        isAdmin: data.isAdmin
       }
       setUser(user)
       //Last thing data includes is the 6 digit practice code
@@ -89,7 +88,7 @@ export default function App() {
   }
 
   //Callback function for when user presses the log in button on the log in page
-  function handleEnter(u: UserState, practiceCode: string) {
+  function handleEnter(u: User, practiceCode: string) {
     //Update localStorage, so multiple tabs within same browser (have the same cookie) will get updated from log in screen to queue page
     localStorage.setItem('auth_changed', Date.now().toString());
     //Set user and practice to arguments of callback function, will get passed to queue page
@@ -108,7 +107,7 @@ export default function App() {
     try {
       await fetch("/api/logout", {method: "POST"})
     } catch (error) {
-      console.log("Error logging user out")
+      window.alert("Error logging user out")
     }
     //Same concept as above, change local storage value to current timestamp and listener will cause checkAuthStatus to be called
     //Note it is important this happens after the POST request to prevent a race condition

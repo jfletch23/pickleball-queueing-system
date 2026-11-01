@@ -1,4 +1,4 @@
-import { type QueueChip, type UserState, type Court } from "@/types";
+import { type QueueChip, type User, type Court } from "@/types";
 
 
 // Queue entry detail page
@@ -16,7 +16,7 @@ export function QueueEntryDetailView({
 }: {
   entry: QueueChip;
   position: number;
-  user: UserState;
+  user: User;
   isAdmin: Boolean;
   userOnCourt: Court | null;
   promotedAdminIds: Set<string>;

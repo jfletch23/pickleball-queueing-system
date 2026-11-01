@@ -1,43 +1,48 @@
-export interface UserState {
+//User type does not need anything else (password, or isAdmin). Just need to reference the id and the username
+export interface User {
   id: string;
   username: string;
-  // not present once restored from the session cookie, only used during login
-  password?: string;
-  isAdmin: boolean;
 }
 
-//Come back to this, may need to make modifications (maybe remove rank key, add courtNum, and playingStartTime key??)
+//Use players and _id attributes in QueuePage
+//Can consider changing response from server to not include practiceCode, status, and createdAt
+//Also note that the server response also includes a courtNumber (which can be null) and a playingStartTime (which can be null), see Court type below
 export interface QueueChip {
   _id: string;
   practiceCode: string;
-  players: UserState[];
+  players: User[];
   status: string;
   createdAt: Date;
-  rank: number;
 }
 
-//Maybe no longer needed?
-export interface Player {
-  id: string;
-  name: string;
-  partyId?: string;
-  isLeader?: boolean;
-}
-
-//Maybe no longer needed?
-export interface Court {
-  //Same id as queueChip id but is basically a specific type of queueChip with the status of playing
-  _id: string;
+//Use players, courtNumber, and _id attributes in QueuePage
+//Use court.playingStartTime in Court component
+//Extends QueueChip since a Court is a specific type of QueueChip with a status of "playing"
+export interface Court extends QueueChip {
   courtNumber: number;
-  players: UserState[];
-  //Date.now() returns a number
-  playingStartTime: number;
+  playingStartTime: number; //Date.now() returns a number
 }
-export interface QueueEntry {
+
+//Use players, _id, leaderId, and requests attributes in QueuePage
+//Can consider changing response from server to not include createdAt attribute since it is not used on client
+export interface PartyLobby {
+  _id: string;
+  players: User[];
+  createdAt: number;
+  leaderId: string;
+  requests: PartyJoinRequest[]
+}
+
+//Use id and username attributes in Party component
+//Can consider changing response from server to not include requestedAt attribute
+export interface PartyJoinRequest {
   id: string;
-  players: Player[];
-  joinedAt: number;
+  username: string;
+  requestedAt: Date;
 }
+
+//Dashboard state type used for all of the state information from the websocket to the dashboard
+//All attributes from this type are used
 export interface DashboardState {
   queue: QueueChip[];
   courts: Court[];
@@ -45,28 +50,7 @@ export interface DashboardState {
   parties: PartyLobby[];
 }
 
-export interface PartyLobby {
-  _id: string;
-  players: UserState[];
-  createdAt: number;
-  leaderId: string;
-  requests: PartyJoinRequest[]
-}
-
-export interface PartyJoinRequest {
-  id: string;
-  username: string;
-  requestedAt: Date;
-}
-
-/*OLD
-export interface PartyJoinRequest {
-  id: string;
-  lobbyId: string;
-  player: Player;
-  requestedAt: number;
-}*/
-
+//The different types of themes along with info about them such as a description and an array of swatches
 export type ThemeName = "forest" | "dark" | "ocean" | "sunset";
 
 export interface ThemeInfo {

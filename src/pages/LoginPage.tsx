@@ -1,10 +1,10 @@
 import { useState, type FormEvent } from 'react';
-import {type UserState } from '../types';
+import {type User } from '../types';
 
 type AuthMode = 'join' | 'create';
 
 interface LoginPageProps {
-  onEnter: (user: UserState, practiceCode: string) => void;
+  onEnter: (user: User, practiceCode: string) => void;
 }
 
 export default function LoginPage({ onEnter }: LoginPageProps) {
@@ -27,10 +27,12 @@ export default function LoginPage({ onEnter }: LoginPageProps) {
       if (create_practice.status === 200) {
         const practice = await create_practice.json()
         //Only will be 1 player in the practice players array since just created the practice
-        const user = practice.players[0]
-        //User who just created the practice will always be an admin
-        user.isAdmin = true
-        onEnter(user, practice.code)
+        //Practice.players[0] object includes id, username, password
+        const player = practice.players[0]
+        //By creating a new object I am excluding password and making it an explict User object
+        const user : User = {id : player.id, username: player.username}
+        const code : string = practice.code
+        onEnter(user, code)
       }
       else {
         window.alert("Error creating a new practice, please try again")
@@ -45,24 +47,27 @@ export default function LoginPage({ onEnter }: LoginPageProps) {
         body: JSON.stringify({username: username, password: password})
       })
       if (join_practice.status === 400) {
-        window.alert("Wrong password entered! If you are trying to create an account, this username already exists.")
-        setPassword('')
+        const { error } = await join_practice.json()
+        if (error === "Wrong password entered") {
+          window.alert("Wrong password entered! If you are trying to create an account, this username already exists.")
+          setPassword('')
+        }
       } else if (join_practice.status === 500) {
         window.alert("Server error")
       }
       //Creating a new user
-      else if (join_practice.status === 200) {
-        const {result, user} = await join_practice.json()
-        //Just creating a new user and they are not the practice session owner so therefore they cannot be an admin right off the bat (maybe will be appointed later)
-        user.isAdmin = false
-        onEnter(user, result.code);
+      else if (join_practice.status === 201) {
+        const {result, player} = await join_practice.json()
+        const user : User = {id: player.id, username: player.username}
+        const code : string = result.code
+        onEnter(user, code);
       }
       //Logging in as a pre-existing user
-      else if (join_practice.status === 201) {
+      else if (join_practice.status === 200) {
         const output = await join_practice.json()
-        const practice = output.practice
-        const user = output.user
-        onEnter(user, practice.code)
+        const code : string = output.practice.code
+        const user : User = output.user
+        onEnter(user, code)
       }
       else if (join_practice.status === 404) {
         window.alert("Invalid practice code")

@@ -3,7 +3,7 @@ import {
   type Court,
   type QueueChip,
   type PartyLobby,
-  type UserState,
+  type User,
   type DashboardState,
 } from "../types";
 import { CourtCard, CourtAdminView } from "../components/Court.tsx";
@@ -17,7 +17,7 @@ import { useQueueSocket } from "../useQueueSocket";
 // Main component
 
 interface QueuePageProps {
-  user: UserState;
+  user: User;
   practiceCode: string;
   onLogout: () => void;
   onOpenThemes: () => void;
@@ -95,6 +95,9 @@ export default function QueuePage({
       window.alert("This practice was ended.");
       onLogout();
     },
+    onError: (error) => {
+      window.alert(`There was an error with the websocket: ${error}`)
+    }
   });
 
   //Generic helper function to send POST requests to server
@@ -227,9 +230,8 @@ export default function QueuePage({
     }
   }
 
-  async function handleEndGame(courtId: string, courtNumber: number) {
-    post("game/end", { queueChipId: courtId, courtNumber: courtNumber });
-    
+  async function handleEndGame(courtId: string) {
+    post("game/end", { queueChipId: courtId });
   }
 
   async function handleMakeAdmin(playerId : string) {
@@ -316,7 +318,7 @@ export default function QueuePage({
           promotedAdminIds={promotedAdminIds}
           onBack={() => setSelectedCourtNumber(null)}
           onEndGame={() => {
-            handleEndGame(selectedCourt._id, selectedCourt.courtNumber);
+            handleEndGame(selectedCourt._id);
           }}
           onMakeAdmin={handleMakeAdmin}
         />
@@ -475,7 +477,7 @@ export default function QueuePage({
                   court={court}
                   now={now}
                   isAdmin={isAdmin}
-                  onEndGame={() => handleEndGame(court._id, court.courtNumber)}
+                  onEndGame={() => handleEndGame(court._id)}
                   onClick={isAdmin && court.players.length > 0 ? () => setSelectedCourtNumber(court.courtNumber) : undefined}
                 />
               ))}

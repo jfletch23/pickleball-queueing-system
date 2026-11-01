@@ -4,7 +4,12 @@ import type { DashboardState } from "./types";
 //React knows this is a custom hook because of the name convention (starts with use and then has a capital letter)
 
 //Handlers to call for different message types (state, party, or practice_deleted)
-type Handlers = { onState: (state: DashboardState) => void; onPartyState: (state: DashboardState) => void; onDeleted?: () => void };
+type Handlers = { 
+  onState: (state: DashboardState) => void; 
+  onPartyState: (state: DashboardState) => void; 
+  onDeleted?: () => void
+  onError: (error : string) => void
+};
 
 export function useQueueSocket(code: string, handlers: Handlers) {
   //Need both of these lines
@@ -41,21 +46,23 @@ export function useQueueSocket(code: string, handlers: Handlers) {
         //Reset retry variable since I have successfully established a connection
         retry = 0;
         //Need to send some initial messages to attach the socket to a code and get the initial state, see server code for more details
-        ws!.send(JSON.stringify({ type: "join", code}));
-        ws!.send(JSON.stringify({type: "party", code}))
+        ws!.send(JSON.stringify({action: "fetch_initial_state", code}))
       };
       //Event listener listening for a message from websocket
       ws.onmessage = (e) => {
         const msg = JSON.parse(e.data);
         //Call correct passed in handler function based on type of message
-        if (msg.type === "state") {
+        if (msg.type === "dashboard_state") {
           handlersRef.current.onState(msg.state)
         }
-        else if (msg.type === "party") {
+        else if (msg.type === "party_state") {
           handlersRef.current.onPartyState(msg.partyState)
         }
         else if (msg.type === "practice_deleted") {
           handlersRef.current.onDeleted?.()
+        }
+        else if (msg.type === "error") {
+          handlersRef.current.onError(msg.error)
         }
       };
       //When websocket has closed (or have lost connection), try to reconnect
