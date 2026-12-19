@@ -197,7 +197,7 @@ export default function QueuePage({
       const data = await response.json()
       //Need to call setPartyLobbies to update state with 1 less party (just how the current system is working on the server, may change to make party lobby persist in the future)
       setPartyLobbies(data.partyState.parties)
-      applyState(data)
+      applyState(data.state as DashboardState)
     } catch (error) {
       window.alert("Error enqueueing party into queue chip")
     }
@@ -238,8 +238,24 @@ export default function QueuePage({
     post("player/appointadmin", {playerId: playerId})
   }
 
-  function handleJoinQueueChip() {
-    post("player/enqueue", {playerId: user.id})
+  async function handleJoinSpecificQueueChip() {
+    try {
+      const res = await fetch(`/api/practice/${practiceCode}/queue/${selectedEntryId}/enqueue`, {
+        method: "PATCH",
+        headers: {"Content-Type" : "application/json"},
+        body: JSON.stringify({playerId: user.id})
+      })
+
+      const data = await res.json();
+      if (!res.ok) {
+        window.alert(data?.error ?? "Something went wrong, please try again.");
+        return;
+      }
+      //Update page state
+      applyState(data as DashboardState);      
+    } catch {
+      window.alert("Could not reach server")
+    }
   }
 
   function handleLeaveQueueChip() {
@@ -341,7 +357,7 @@ export default function QueuePage({
           userOnCourt={userOnCourt}
           promotedAdminIds={promotedAdminIds}
           onBack={() => setSelectedEntryId(null)}
-          onJoin={() => handleJoinQueueChip()}
+          onJoin={() => handleJoinSpecificQueueChip()}
           onLeave={() => handleLeaveQueueChip()}
           onMakeAdmin={handleMakeAdmin}
         />

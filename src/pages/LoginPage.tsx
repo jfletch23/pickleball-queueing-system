@@ -24,7 +24,7 @@ export default function LoginPage({ onEnter }: LoginPageProps) {
         },
         body: JSON.stringify({username: username, password: password, numCourts: numCourts})
       })
-      if (create_practice.status === 200) {
+      if (create_practice.status === 201) {
         const practice = await create_practice.json()
         //Only will be 1 player in the practice players array since just created the practice
         //Practice.players[0] object includes id, username, password
@@ -57,15 +57,15 @@ export default function LoginPage({ onEnter }: LoginPageProps) {
       }
       //Creating a new user
       else if (join_practice.status === 201) {
-        const {result, player} = await join_practice.json()
-        const user : User = {id: player.id, username: player.username}
+        const result = await join_practice.json()
+        const user : User = result.user
         const code : string = result.code
         onEnter(user, code);
       }
       //Logging in as a pre-existing user
       else if (join_practice.status === 200) {
         const output = await join_practice.json()
-        const code : string = output.practice.code
+        const code : string = output.code
         const user : User = output.user
         onEnter(user, code)
       }

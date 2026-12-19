@@ -126,7 +126,7 @@ export async function createPractice(req, res) {
     req.session.uuid = player.id
     req.session.username = player.username
     req.session.practiceCode = practice.code
-    return res.status(200).json(practice);
+    return res.status(201).json(practice);
   } catch (err) {
     if (err.code === 11000) {
       return res.status(500).json({ error: "Practice code already exists, please try again"});
@@ -227,20 +227,20 @@ export async function joinPractice(req, res) {
         req.session.uuid = player.id
         req.session.username = player.username
         req.session.practiceCode = code
-        return res.status(201).json({ result, player });
+        return res.status(201).json({ code : code, user : {id: player.id, username: player.username}});
       }
     } //end of if block saying player does not exist
     //player does exist
     else {
       if (player.password === password) {
         //Create user object for response
-        const user = {id: player._id, username: player.username}
+        const user = {id: player.id, username: player.username}
         //Update cookie now that user has logged in
         req.session.login = true
         req.session.uuid = user.id
         req.session.username = user.username
         req.session.practiceCode = code
-        return res.status(200).json({success: "Successfully logged in", practice: practice, user: user});
+        return res.status(200).json({success: "Successfully logged in", code: code, user: user});
       //Else block means player.password !== password
       } else {
         return res.status(400).json({ error: "Wrong password entered"});
@@ -333,6 +333,64 @@ export async function enqueuePlayer(req, res) {
     return res.status(500).json({ error: err.message });
   }
 };
+
+//PATCH endpoint with playerId in payload and practice code and queueChipID as URL parameter
+//Route: /api/practice/:code/queue/:queueChipId/enqueue
+//Purpose: Takes a player and puts them into a queue chip with status waiting
+export async function specificenqueuePlayer(req, res) {
+  const code = req.params.code;
+  const queueChipId = req.params.queueChipId
+  const body = req.body || {}
+  const { playerId } = body;
+  if (!isValidId(playerId)) {
+    return res.status(400).json({ error: "Invalid playerId in PATCH request payload" });
+  }
+  if (!isValidId(queueChipId)) {
+    return res.status(400).json({error: "Invalid queueChipId in URL"})
+  }
+  try {
+    const pid = new ObjectId(playerId)
+    const alreadyInQueue = await queueChips.findOne({
+      practiceCode: code, 
+      status: {$in: [QUEUE_STATUS.WAITING, QUEUE_STATUS.PLAYING]}, 
+      players: {$in: [pid]}
+    })
+    if (alreadyInQueue) {
+      return res.status(409).json({error: "You're already in the queue or on a court"})
+    }
+
+    //Check that player is in the specified practice because if not I want to respond with a 400 status
+    const playerInPractice = req.practice.players.some((player) => player.id.toString() === playerId)
+
+    if (!playerInPractice) {
+      return res.status(400).json({error: "Given playerId is not in specified practice"})
+    }
+
+    const qid = new ObjectId(queueChipId)
+
+    const updateChip = await queueChips.findOneAndUpdate(
+      //FILTER object
+      {
+        _id: qid,
+        practiceCode: code,
+        status: QUEUE_STATUS.WAITING,
+        $expr: { $lt: [{ $size: "$players" }, MAX_QUEUE_CHIP_SIZE] },
+      },
+      {
+        $push: { players: pid },
+      }
+    )
+    if (!updateChip) {
+      return res.status(404).json({error: "Queue Chip of specified ID not found, therefore nothing updated and player not enqueued. It is possible the specified queueChip is full, not associated with the given practice, or does not have a status of WAITING"})
+    }
+    const state = await getDashboardState(req.practice, code);
+    broadcast(code, { type: "dashboard_state", state });
+    return res.status(200).json(state)
+
+  } catch (err) {
+    return res.status(500).json({error : err.message})
+  }
+}
 
 //POST endpoint with queueChipId and courtNumber in the payload along with practice code as URL parameter
 //Route: /api/practice/:code/queue/ready
