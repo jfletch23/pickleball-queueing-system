@@ -717,23 +717,20 @@ export async function cancelJoinRequest(req, res) {
   }
 }
 
-//POST endpoint with party leader player ID (the one who has to accept request), playerId of player who requested to join party, and a boolean flag indicating whether they have been admitted or denied into the party
-//Route: /api/practice/:code/party/:partyId/request/respond
-//Purpose: allows the party leader to accept or deny a request to join their party
-export async function respondToJoinRequest(req, res) {
+//PATCH endpoint with party leader player ID (the one who has to accept the request), playerId of player who requested to join party
+//Route: /api/practice/:code/party/:partyId/request/accept
+//Purpose: allows the party leader to accept a request to join their party
+export async function acceptJoinRequest(req, res) {
   const code = req.params.code
   const body = req.body || {}
-  const {leaderId, playerId, accept} = body
+  const {leaderId, playerId} = body
 
   //Standard validation checks
   if (!isValidId(leaderId)) {
-    return res.status(400).json({error : "Invalid leaderId in POST request payload"})
+    return res.status(400).json({error : "Invalid leaderId in PATCH request payload"})
   }
   if (!isValidId(playerId)) {
-    return res.status(400).json({error: "Invalid playerId in POST request payload"})
-  }
-  if (accept === undefined || accept === null) {
-    return res.status(400).json({error: "Invalid accept flag in POST request payload"})
+    return res.status(400).json({error: "Invalid playerId in PATCH request payload"})
   }
 
   const lid = new ObjectId(req.body.leaderId)
@@ -744,13 +741,6 @@ export async function respondToJoinRequest(req, res) {
     return res.status(403).json({error: "Only the party leader can accept request"})
   }
   try {
-    //If not admitted to party, remove the request and broadcast to the websocket
-    if (!accept) {
-      await parties.updateOne({_id: req.party._id}, {$pull: {requests: {playerId: pid}}})
-      const partyState = await getPartiesState(req.practice, code)
-      broadcast(code, {type: "party_state", partyState})
-      return res.status(200).json(partyState)
-    }
     //One atomic update: only works if the request exists and the party still has room
     //Specifying it is atomic since it is doing two operations, admitting into the party and pulling the request
     const updated = await parties.findOneAndUpdate(
@@ -781,6 +771,39 @@ export async function respondToJoinRequest(req, res) {
       return res.status(400).json({error : "Player already joined another party"})
     }
     return res.status(500).json({error : err.message})
+  }
+}
+
+//PATCH endpoint with party leader player ID (the one who has to reject the request), playerId of player who requested to join party
+//Route: /api/practice/:code/party/:partyId/request/reject
+//Purpose: allows the party leader to reject a request to join their party
+export async function rejectJoinRequest(req, res) {
+  const code = req.params.code
+  const body = req.body || {}
+  const {leaderId, playerId} = body
+
+  //Standard validation checks
+  if (!isValidId(leaderId)) {
+    return res.status(400).json({error : "Invalid leaderId in PATCH request payload"})
+  }
+  if (!isValidId(playerId)) {
+    return res.status(400).json({error: "Invalid playerId in PATCH request payload"})
+  }
+
+  const lid = new ObjectId(req.body.leaderId)
+  const pid = new ObjectId(req.body.playerId)
+
+  //If the party leader ID for the specified party does not match payload party ID, then respond with a 403 status
+  if (!req.party.leaderId.equals(lid)) {
+    return res.status(403).json({error: "Only the party leader can accept request"})
+  }
+  try {
+    await parties.updateOne({_id: req.party._id}, {$pull: {requests: {playerId: pid}}})
+    const partyState = await getPartiesState(req.practice, code)
+    broadcast(code, {type: "party_state", partyState})
+    return res.status(200).json(partyState)
+  } catch (err) {
+    return res.status(500).json({error: err.message})
   }
 }
 

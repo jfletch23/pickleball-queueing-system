@@ -59,8 +59,8 @@ app.post("/api/practice/:code/party/create", routes.authentication_middleware, r
 
 app.post("/api/practice/:code/party/:partyId/request", routes.authentication_middleware, routes.checkPracticeExists, routes.checkPartyExists, routes.requestJoinParty)
 app.post("/api/practice/:code/party/:partyId/request/cancel", routes.authentication_middleware, routes.checkPracticeExists, routes.checkPartyExists, routes.cancelJoinRequest)
-app.post("/api/practice/:code/party/:partyId/request/respond", routes.authentication_middleware, routes.checkPracticeExists, routes.checkPartyExists, routes.respondToJoinRequest)
-
+app.patch("/api/practice/:code/party/:partyId/request/accept", routes.authentication_middleware, routes.checkPracticeExists, routes.checkPartyExists, routes.acceptJoinRequest)
+app.patch("/api/practice/:code/party/:partyId/request/reject", routes.authentication_middleware, routes.checkPracticeExists, routes.checkPartyExists, routes.rejectJoinRequest)
 app.post("/api/practice/:code/party/:partyId/leave", routes.authentication_middleware, routes.checkPracticeExists, routes.checkPartyExists, routes.leaveParty)
 
 app.post("/api/practice/:code/party/:partyId/enqueue", routes.authentication_middleware, routes.checkPracticeExists, routes.checkPartyExists, routes.enqueueParty)

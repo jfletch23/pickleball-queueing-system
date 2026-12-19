@@ -13,8 +13,8 @@ export function PartyLobbyRow({
   onCancelRequest,
   onEnterQueue,
   onLeave,
-  onApprove,
-  onDeny,
+  onAccept,
+  onReject,
 }: {
   lobby: PartyLobby;
   isUserLobby: boolean;
@@ -26,8 +26,8 @@ export function PartyLobbyRow({
   onCancelRequest: () => void;
   onEnterQueue: (lobbyid: string) => void;
   onLeave: (lobbyid : string) => void;
-  onApprove: (partyId: string, requesteeId: string) => void;
-  onDeny: (partyId: string, requesteeId: string) => void;
+  onAccept: (partyId: string, requesteeId: string) => void;
+  onReject: (partyId: string, requesteeId: string) => void;
 }) {
   const spotsLeft = 4 - lobby.players.length;
   const isFull = spotsLeft === 0;
@@ -150,13 +150,13 @@ export function PartyLobbyRow({
                 {req.username}
               </span>
               <button
-                onClick={() => onApprove(lobby._id, req.id)}
+                onClick={() => onAccept(lobby._id, req.id)}
                 className="text-xs font-bold text-green-700 bg-green-100 hover:bg-green-200 px-2.5 py-1 rounded-full transition-colors"
               >
                 ✓
               </button>
               <button
-                onClick={() => onDeny(lobby._id, req.id)}
+                onClick={() => onReject(lobby._id, req.id)}
                 className="text-xs font-bold text-red-700 bg-red-100 hover:bg-red-200 px-2.5 py-1 rounded-full transition-colors"
               >
                 ✕

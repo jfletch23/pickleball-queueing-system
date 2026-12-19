@@ -171,12 +171,32 @@ export default function QueuePage({
     party_post(partyId, 'request/cancel', {playerId: user.id})
   }
 
-  function handleApprovePartyJoinRequest(partyId: string, requesteeId: string) {
-    party_post(partyId, 'request/respond', {leaderId: user.id, playerId: requesteeId, accept: true})
+  async function handleAcceptPartyJoinRequest(partyId: string, requesteeId: string) {
+    try {
+      const response = await fetch(`/api/practice/${practiceCode}/party/${partyId}/request/accept`, {
+        method: "PATCH",
+        headers: {"Content-Type" : "application/json"},
+        body: JSON.stringify({leaderId: user.id, playerId: requesteeId})
+      })
+      const data = await response.json()
+      applyPartyState(data)
+    } catch (error) {
+      window.alert("Error accepting party request")
+    }
   }
 
-  function handleDenyPartyJoinRequest(partyId: string, requesteeId: string) {
-    party_post(partyId, 'request/respond', {leaderId: user.id, playerId: requesteeId, accept: false})
+  async function handleRejectPartyJoinRequest(partyId: string, requesteeId: string) {
+    try {
+      const response = await fetch(`/api/practice/${practiceCode}/party/${partyId}/request/reject`, {
+        method: "PATCH",
+        headers: {"Content-Type" : "application/json"},
+        body: JSON.stringify({leaderId: user.id, playerId: requesteeId})
+      })
+      const data = await response.json()
+      applyPartyState(data)
+    } catch (error) {
+      window.alert("Error rejecting party request")
+    }
   }
 
   function handleLeavePartyLobby(partyId: string) {
@@ -550,8 +570,8 @@ export default function QueuePage({
                     onCancelRequest={() => handleCancelPartyJoinRequest(lobby._id)}
                     onEnterQueue={() => handleEnterQueueFromPartyLobby(lobby._id)}
                     onLeave={handleLeavePartyLobby}
-                    onApprove={handleApprovePartyJoinRequest}
-                    onDeny={handleDenyPartyJoinRequest}
+                    onAccept={handleAcceptPartyJoinRequest}
+                    onReject={handleRejectPartyJoinRequest}
                   />
                 ))}
               </div>
