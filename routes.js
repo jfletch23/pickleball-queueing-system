@@ -337,7 +337,7 @@ export async function enqueuePlayer(req, res) {
 //PATCH endpoint with playerId in payload and practice code and queueChipID as URL parameter
 //Route: /api/practice/:code/queue/:queueChipId/enqueue
 //Purpose: Takes a player and puts them into a queue chip with status waiting
-export async function specificenqueuePlayer(req, res) {
+export async function specificEnqueuePlayer(req, res) {
   const code = req.params.code;
   const queueChipId = req.params.queueChipId
   const body = req.body || {}

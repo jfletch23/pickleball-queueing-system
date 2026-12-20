@@ -19,6 +19,7 @@ import { useQueueSocket } from "../useQueueSocket";
 interface QueuePageProps {
   user: User;
   practiceCode: string;
+  numCourts: number;
   onLogout: () => void;
   onOpenThemes: () => void;
 }
@@ -26,6 +27,7 @@ interface QueuePageProps {
 export default function QueuePage({
   user,
   practiceCode,
+  numCourts,
   onLogout,
   onOpenThemes,
 }: QueuePageProps) {
@@ -503,7 +505,7 @@ export default function QueuePage({
             <div className="flex items-center justify-between mb-4">
               <h2 className="text-xl font-bold text-th-heading">Courts</h2>
               <span className="text-sm text-th-muted font-medium">
-                {activeCourtsCount}/{courts.length} active
+                {activeCourtsCount}/{numCourts} active
               </span>
             </div>
             <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">

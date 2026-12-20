@@ -4,7 +4,7 @@ import {type User } from '../types';
 type AuthMode = 'join' | 'create';
 
 interface LoginPageProps {
-  onEnter: (user: User, practiceCode: string) => void;
+  onEnter: (user: User, practiceCode: string, numCourts: number) => void;
 }
 
 export default function LoginPage({ onEnter }: LoginPageProps) {
@@ -32,7 +32,7 @@ export default function LoginPage({ onEnter }: LoginPageProps) {
         //By creating a new object I am excluding password and making it an explict User object
         const user : User = {id : player.id, username: player.username}
         const code : string = practice.code
-        onEnter(user, code)
+        onEnter(user, code, numCourts)
       }
       else {
         window.alert("Error creating a new practice, please try again")
@@ -60,14 +60,14 @@ export default function LoginPage({ onEnter }: LoginPageProps) {
         const result = await join_practice.json()
         const user : User = result.user
         const code : string = result.code
-        onEnter(user, code);
+        onEnter(user, code, numCourts);
       }
       //Logging in as a pre-existing user
       else if (join_practice.status === 200) {
         const output = await join_practice.json()
         const code : string = output.code
         const user : User = output.user
-        onEnter(user, code)
+        onEnter(user, code, numCourts)
       }
       else if (join_practice.status === 404) {
         window.alert("Invalid practice code")

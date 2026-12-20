@@ -11,6 +11,7 @@ export default function App() {
   //User and practiceCode are null at start
   const [user, setUser] = useState<User | null>(null);
   const [practiceCode, setPracticeCode] = useState<string | null>(null);
+  const [numCourts, setNumCourts] = useState<number>(4);
   //Loading useState since I am doing a fetch request
   const [loading, setLoading] = useState(true)
 
@@ -88,12 +89,13 @@ export default function App() {
   }
 
   //Callback function for when user presses the log in button on the log in page
-  function handleEnter(u: User, practiceCode: string) {
+  function handleEnter(u: User, practiceCode: string, numCourts: number) {
     //Update localStorage, so multiple tabs within same browser (have the same cookie) will get updated from log in screen to queue page
     localStorage.setItem('auth_changed', Date.now().toString());
     //Set user and practice to arguments of callback function, will get passed to queue page
     setUser(u);
     setPracticeCode(practiceCode);
+    setNumCourts(numCourts)
     //Set page to queue since user has now logged in
     setAuthenticatedPage('queue');
   }
@@ -160,6 +162,7 @@ export default function App() {
           <QueuePage
           user={user}
           practiceCode={practiceCode}
+          numCourts={numCourts}
           onLogout={handleLogout}
           onOpenThemes={() => setAuthenticatedPage('themes')}
           />
