@@ -378,6 +378,7 @@ export default function QueuePage({
           isAdmin={isAdmin}
           userOnCourt={userOnCourt}
           promotedAdminIds={promotedAdminIds}
+          userInParty={userCurrentPartyLobbyId}
           onBack={() => setSelectedEntryId(null)}
           onJoin={() => handleJoinSpecificQueueChip()}
           onLeave={() => handleLeaveQueueChip()}

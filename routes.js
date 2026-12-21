@@ -286,6 +286,17 @@ export async function enqueuePlayer(req, res) {
       return res.status(400).json({error: "Given playerId is not in specified practice"})
     }
 
+    //Check that player who is trying to queue up is not already in a party, in that case there is a different way to queue up
+    //I don't think the UI supports this happening, more of a just in case check on the server side
+    const partyState = await getPartiesState(req.practice, code)
+    //Flat map nested structure to be just an array of new ObjectId('xhjfhrgujrgf')
+    const partyPlayersIds = partyState.parties.flatMap((party) => party.players.map((player) => player.id))
+    //Note usage of .equals since comparing two objects instead of just comparing the string ObjectIds
+    const alreadyInParty = partyPlayersIds.some((id) => id.equals(pid))
+    if (alreadyInParty) {
+      return res.status(409).json({error: "Given playerId is already in a party and thus cannot be enter into the queue this way"})
+    }
+
     //One queueChip will have the following information upon creation
     //id
     //practiceCode it is associated with
@@ -400,6 +411,16 @@ export async function specificEnqueuePlayer(req, res) {
 
     if (!playerInPractice) {
       return res.status(400).json({error: "Given playerId is not in specified practice"})
+    }
+
+    //Check that player who is trying to queue up is not already in a party, in that case there is a different way to queue up
+    const partyState = await getPartiesState(req.practice, code)
+    //Flat map nested structure to be just an array of new ObjectId('xhjfhrgujrgf')
+    const partyPlayersIds = partyState.parties.flatMap((party) => party.players.map((player) => player.id))
+    //Note usage of .equals since comparing two objects instead of just comparing the string ObjectIds
+    const alreadyInParty = partyPlayersIds.some((id) => id.equals(pid))
+    if (alreadyInParty) {
+      return res.status(409).json({error: "Given playerId is already in a party and thus cannot be enter into the provided queue chip"})
     }
 
     const qid = new ObjectId(queueChipId)

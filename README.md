@@ -64,11 +64,13 @@ Casey
 - Server Changes
     - Go through types file and consider changing some server responses to exclude attributes
     - Consider changing catch all endpoint to not just use dist build folder
-    - Consider changing enqueue player endpoint to have checks for if the player is already in the queue or is in a party
     - Add check for leaving queue to prevent player from leaving queue that is not waiting
     - Make sure to check Google Doc comments after doing the above steps for anything else I should do
 - Fix deprecated FormEvent usage in LoginPage.tsx
 - Look into "as DashboardState" lines and if I need to add them to instances where they don't exist or remove them from instances where they do exist
+- Allow parties to enqueue into specific queue chips that have space
+- Make way to reveal password on login page (like a little eye button)
+- Make practice code a button that when you click on it copies it into user's clipboard
 - Comment code fully
 - Get notifications fully tested and working
 - Handle what happens to parties once they are playing

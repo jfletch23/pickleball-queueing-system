@@ -9,6 +9,7 @@ export function QueueEntryDetailView({
   isAdmin,
   userOnCourt,
   promotedAdminIds,
+  userInParty,
   onBack,
   onJoin,
   onLeave,
@@ -20,6 +21,7 @@ export function QueueEntryDetailView({
   isAdmin: Boolean;
   userOnCourt: Court | null;
   promotedAdminIds: Set<string>;
+  userInParty: string | null;
   onBack: () => void;
   onJoin: () => void;
   onLeave: () => void;
@@ -146,7 +148,7 @@ export function QueueEntryDetailView({
             )}
             <button
               onClick={onLeave}
-              className="w-full py-3.5 rounded-2xl text-base font-bold border-2 border-red-200 text-red-600 hover:bg-red-50 transition-colors"
+              className="w-full py-3.5 rounded-2xl text-base font-bold border-2 border-red-200 text-red-600 hover:bg-red-50 transition-colors cursor-pointer"
             >
               Leave Group
             </button>
@@ -155,10 +157,14 @@ export function QueueEntryDetailView({
           <div className="text-center py-3 text-th-muted font-medium">
             You're currently playing on Court {userOnCourt.courtNumber}.
           </div>
+        ) : userInParty !== null ? (
+          <div className="text-center py-3 text-th-muted font-medium">
+            You're currently in a party and cannot join a queue chip this way
+          </div>
         ) : hasOpenSlot ? (
           <button
             onClick={onJoin}
-            className="bg-th-primary w-full py-4 rounded-2xl text-lg font-bold transition-colors shadow-md"
+            className="bg-th-primary w-full py-4 rounded-2xl text-lg font-bold transition-colors shadow-md cursor-pointer"
           >
             Join This Group →
           </button>
