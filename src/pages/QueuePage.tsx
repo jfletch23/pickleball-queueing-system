@@ -501,7 +501,7 @@ export default function QueuePage({
         : (
         <div>
           {/* Courts */}
-          <section>
+          <section className="mb-4">
             <div className="flex items-center justify-between mb-4">
               <h2 className="text-xl font-bold text-th-heading">Courts</h2>
               <span className="text-sm text-th-muted font-medium">
@@ -523,7 +523,7 @@ export default function QueuePage({
           </section>
 
           {/* Party Lobbies */}
-          <section>
+          <section className="mb-4">
             <div className="flex items-start justify-between mb-4 gap-3">
               <div>
                 <h2 className="text-xl font-bold text-th-heading">
