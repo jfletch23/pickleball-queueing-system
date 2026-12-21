@@ -141,8 +141,14 @@ export async function createPractice(req, res) {
 //Purpose: gets the practice object given its practice code
 export function getPracticeEndpoint(req, res) {
   //Check practice exists middleware runs before this endpoint so I will have the practice attached to the request or have already responded with an error status code
-  //Unclear if this endpoint is actually used by the client 
-  return res.status(200).json(req.practice);
+  //Endpoint is just for testing and not used by client at this time
+  //Some code to ensure response does not include user passwords
+  const noPasswordPlayers = req.practice.players.map((player) => {
+    const {password, ...otherData} = player
+    return otherData
+  })
+  const noPasswordPractice = {...req.practice, players: noPasswordPlayers}
+  return res.status(200).json(noPasswordPractice);
 };
 
 //POST endpoint with playerId in payload and practice code as URL parameter

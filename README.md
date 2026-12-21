@@ -64,7 +64,6 @@ Casey
 - Server Changes
     - Go through types file and consider changing some server responses to exclude attributes
     - Consider changing catch all endpoint to not just use dist build folder
-    - Change get practice response to not reveal passwords
     - Consider changing enqueue player endpoint to have checks for if the player is already in the queue or is in a party
     - Add check for leaving queue to prevent player from leaving queue that is not waiting
     - Make sure to check Google Doc comments after doing the above steps for anything else I should do
