@@ -1,5 +1,5 @@
 import { ObjectId } from "mongodb";
-import { QUEUE_STATUS, MAX_PARTY_SIZE, MAX_QUEUE_CHIP_SIZE, practices, queueChips, parties, makeCode, isValidId, getPractice, getDashboardState, getPartiesState } from "./helpers.js";
+import { QUEUE_STATUS, MAX_PARTY_SIZE, MAX_QUEUE_CHIP_SIZE, practices, queueChips, parties, makeCode, isValidId, getPractice, getDashboardState, getPartiesState, findFirstMissing } from "./helpers.js";
 import { broadcast } from "./websocket.js"
 
 //---------------MIDDLEWARE-------------------------------
@@ -325,6 +325,36 @@ export async function enqueuePlayer(req, res) {
       };
       const result = await queueChips.insertOne(queueChip);
     }
+    //If pre-existing queue chip was found and player pushed to it
+    else {
+      //Check queue chip is full meaning it is ready to be put onto a court
+      if (updateChip.players.length === MAX_QUEUE_CHIP_SIZE) {
+        //Need to get the state unfortunately to get the current courts info (is there even an open court?)
+        const state = await getDashboardState(req.practice, code)
+        //If the length of the courts array is less than the number of courts specified when the practice was created, then there is an empty court
+        if (state.courts.length !== req.practice.numCourts) {
+          //Use map to just get the courtNumber of the currently existing courts objects
+          const takenCourts = state.courts.map((court) => court.courtNumber)
+          //Use helper function to find the first missing number in the sequence of court numbers so I know what court number to assign to the queue chip
+          const emptyCourtNumber = findFirstMissing(takenCourts)
+          //Update in DB the queue chip to a status of playing, add the court number in, and update the timestamp
+          const update = await queueChips.updateOne(
+            { practiceCode: code, _id: updateChip._id },
+            {
+              $set: {
+                status: QUEUE_STATUS.PLAYING,
+                courtNumber: emptyCourtNumber,
+                playingStartTime: Date.now(),
+              },
+            },
+          );
+          //If update fails for some reason, respond with 404
+          if (update.modifiedCount === 0) {
+            return res.status(404).json({ error: "Queue Chip not found" });
+          }          
+        }
+      }
+    } //end else block
     //Regardless of whether a new queue chip was created or an existing one was filled, need to broadcast the updated dashboard state
     const state = await getDashboardState(req.practice, code);
     broadcast(code, { type: "dashboard_state", state });
@@ -378,11 +408,38 @@ export async function specificEnqueuePlayer(req, res) {
       },
       {
         $push: { players: pid },
+      },
+      {
+        returnDocument: "after",
       }
     )
     if (!updateChip) {
       return res.status(404).json({error: "Queue Chip of specified ID not found, therefore nothing updated and player not enqueued. It is possible the specified queueChip is full, not associated with the given practice, or does not have a status of WAITING"})
     }
+    //If updateChip exists, then it successfully enqueued the player into that specific queue chip and now need to check a) is that queue chip now full and b) is there an empty court?
+    else {
+      if (updateChip.players.length === MAX_QUEUE_CHIP_SIZE) {
+        const state = await getDashboardState(req.practice, code)
+        if (state.courts.length !== req.practice.numCourts) {
+          //If there is an empty court, find that court number using a helper function and update the queue chip accordingly
+          const takenCourts = state.courts.map((court) => court.courtNumber)
+          const emptyCourtNumber = findFirstMissing(takenCourts)
+          const update = await queueChips.updateOne(
+            {practiceCode: code, _id: updateChip._id},
+            {
+              $set: {
+                status: QUEUE_STATUS.PLAYING,
+                courtNumber: emptyCourtNumber,
+                playingStartTime: Date.now()
+              }
+            }
+          );
+          if (update.modifiedCount === 0) {
+            return res.status(404).json({ error: "Queue Chip not found" });
+          }
+        }
+      }
+    } //end block that possibly readies up the queue chip
     const state = await getDashboardState(req.practice, code);
     broadcast(code, { type: "dashboard_state", state });
     return res.status(200).json(state)
@@ -391,50 +448,6 @@ export async function specificEnqueuePlayer(req, res) {
     return res.status(500).json({error : err.message})
   }
 }
-
-//POST endpoint with queueChipId and courtNumber in the payload along with practice code as URL parameter
-//Route: /api/practice/:code/queue/ready
-//Purpose: to take a queue chip that is waiting and put it onto an empty court. Only used at start of practice because when a game is ended by the other endpoint it automatically readies the next queue chip in that endpoint
-export async function readyQueueChip(req, res) {
-  const code = req.params.code;
-  const body = req.body || {}
-  const { queueChipId, courtNumber} = body
-  //Check that client gave a queue chip ID and it is a valid MongoDB ObjectId
-  if (!isValidId(queueChipId)) {
-    return res.status(400).json({error : "Invalid queueChipId in POST request payload"})
-  }
-
-  //Check if courtNumber is undefined or check if courtNumber is greater than numCourts in the practice because if so would need to respond with 400 bad request
-  //Also checking that courtNumber is not negative or 0
-  if (!courtNumber || courtNumber > req.practice.numCourts || courtNumber < 1) {
-    return res.status(400).json({ error: "Invalid courtNumber in POST request payload" });
-  }
-
-  try {
-    //Update given queueChip ID by saying it is now playing at the specified courtNumber at this current time
-    const update = await queueChips.updateOne(
-      { practiceCode: code, _id: new ObjectId(queueChipId) },
-      {
-        $set: {
-          status: QUEUE_STATUS.PLAYING,
-          courtNumber: courtNumber,
-          playingStartTime: Date.now(),
-        },
-      },
-    );
-
-    //If no queue chips are modified it is likely the client sent a valid MongoDB ObjectId but not one that corresponds to a document in the queue chip collection
-    if (update.modifiedCount === 0) {
-      return res.status(404).json({ error: "Queue Chip not found" });
-    }
-    //Respond with updated state of dashboard (queue chips and courts)
-    const newState = await getDashboardState(req.practice, code);
-    broadcast(code, { type: "dashboard_state", state: newState });
-    return res.status(200).json(newState);
-  } catch (err) {
-    return res.status(500).json({ error: err.message });
-  }
-};
 
 //GET endpoint
 //Route: /api/practice/:code/state
@@ -876,9 +889,12 @@ export async function enqueueParty(req, res) {
       },
       {$push: {players: {$each: partyPlayers}}},
       {sort: {createdAt: 1}, returnDocument: "after"})
+    //Need to create this qid variable to be used in case I need to update the queue chip I just found and updated
+    //Can't just do updateChip._id because it may not succeed, we may be creating a new queue chip from scratch instead
+    let qid;
     //If the DB could not find a queue chip to update, then create a new queue chip
     if (!updateChip) {
-      await queueChips.insertOne({
+      const insertedChip = await queueChips.insertOne({
         practiceCode: code,
         players: partyPlayers,
         status: QUEUE_STATUS.WAITING,
@@ -886,6 +902,35 @@ export async function enqueueParty(req, res) {
         courtNumber: null,
         playingStartTime: null
         })
+      //Save qid
+      qid = insertedChip.insertedId
+    }
+    //If updateChip exists, then can extract the ID from it
+    else {
+      qid = updateChip._id
+    }
+    //If party fills an entire queue chip or the updateChip is now full, then need to consider readying up the queue chip
+    //Note safeguard of checking updateChip exists before trying to get the .players attribute on it since this code is intentionally not scoped to an else block attached to if (!updateChip) since there are scenarios I want this code to run even if a new queue chip is just created
+    if (partyPlayers.length === MAX_QUEUE_CHIP_SIZE || (updateChip && updateChip.players.length === MAX_QUEUE_CHIP_SIZE)) {
+      const state = await getDashboardState(req.practice, code)
+      //If there is a court slot available, ready up the queue chip by updating it with the appropriate court number (found using helper function)
+      if (state.courts.length !== req.practice.numCourts) {
+        const takenCourts = state.courts.map((court) => court.courtNumber)
+        const emptyCourtNumber = findFirstMissing(takenCourts)
+        const update = await queueChips.updateOne(
+          {practiceCode: code, _id: qid},
+          {
+            $set: {
+              status: QUEUE_STATUS.PLAYING,
+              courtNumber: emptyCourtNumber,
+              playingStartTime: Date.now()
+            }
+          }
+        );
+        if (update.modifiedCount === 0) {
+          return res.status(404).json({ error: "Queue Chip not found" });
+        }
+      }
     }
     //For now, delete the party after it has been queued
     //TODO: change this behavior

@@ -1,4 +1,4 @@
-const PRACTICE_CODE = '42OVC9';
+const PRACTICE_CODE = '86AJ1Q';
 const BASE_URL = `http://localhost:3001/api/practice/${PRACTICE_CODE}`;
 const NUM_PLAYERS = 25;
 
@@ -46,15 +46,10 @@ async function seedData() {
       
       const data = await response.json();
       
-      // Locate the newly created player in the returned players array
-      const newPlayer = data.result.players.find(p => p.username === username);
-      if (!newPlayer || !newPlayer.id) {
-        throw new Error(`Could not find id for ${username} in the response array`);
-      }
+      const newPlayerId = data.user.id
+      playerIds.push(newPlayerId)
 
-      playerIds.push(newPlayer.id);
       playerCookies.push(cleanedCookie); // Save this player's specific cookie
-      console.log(`   ✅ Joined ${username} -> ID: ${newPlayer.id}`);
     }
     console.log(`\n🎉 Successfully collected ${playerIds.length} player IDs.\n`);
 
@@ -79,45 +74,8 @@ async function seedData() {
 
       if (!response.ok) throw new Error(`Enqueue failed for playerId ${playerId}: ${response.statusText} and status code is ${response.status}`);
       
-      const data = await response.json();
-      // data.queue is an array of chips. If chips exist, grab the latest created chip's _id
-      if (Array.isArray(data.queue) && data.queue.length > 0) {
-        const latestChip = data.queue[data.queue.length - 1];
-        if (latestChip && latestChip._id) {
-          queueChipIdsSet.add(latestChip._id);
-        }
-      }
       console.log(`✅ Enqueued player ${i + 1}/${NUM_PLAYERS}`);
 
-    }
-    // Convert Set of unique chip IDs to an array
-    const queueChipIds = Array.from(queueChipIdsSet);
-    console.log(`\n🎉 Successfully collected ${queueChipIds.length} complete queue chip IDs.\n`);
-
-    // ---------------------------------------------------------
-    // STEP 3: Ready up 4 courts
-    // ---------------------------------------------------------
-    console.log(`[Step 3] Assigning first 4 chips to courts...`);
-    
-    for (let courtNumber = 1; courtNumber <= 4; courtNumber++) {
-      // Get the corresponding queue chip (index 0 for court 1, etc.)
-      const queueChipId = queueChipIds[courtNumber - 1];
-      const adminCookie = playerCookies[0]
-
-      const response = await fetch(`${BASE_URL}/queue/ready`, {
-        method: 'POST',
-        headers: { 
-          'Content-Type': 'application/json',
-          "Cookie": adminCookie 
-        },
-        body: JSON.stringify({ queueChipId, courtNumber })
-      });
-
-      if (!response.ok) {
-        throw new Error(`Ready up failed for Court ${courtNumber}: ${response.statusText} and ${response.status}`);
-      }
-
-      console.log(`🎾 Assigned Queue Chip ${queueChipId} to Court ${courtNumber}`);
     }
 
     console.log(`\n✅ Database seeding complete!`);

@@ -70,7 +70,6 @@ Casey
     - Make sure to check Google Doc comments after doing the above steps for anything else I should do
 - Fix deprecated FormEvent usage in LoginPage.tsx
 - Look into "as DashboardState" lines and if I need to add them to instances where they don't exist or remove them from instances where they do exist
-- Add in start button instead of just automatically starting the first full queue chip when no court is available
 - Comment code fully
 - Get notifications fully tested and working
 - Handle what happens to parties once they are playing

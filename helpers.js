@@ -32,48 +32,19 @@ export function isValidId(id) {
   return typeof id === "string" && ObjectId.isValid(id);
 }
 
-export async function getPractice(practiceCode) {
-  return await practices.findOne({code: practiceCode})
+//Finds first missing value in sequential numeric array starting with 1
+//Used for finding court that does not currently have a game since courtNum starts at 1 and goes up to numCourts
+export function findFirstMissing(array) {
+  const numSet = new Set(array)
+  let current = 1
+  while (numSet.has(current)) {
+    current++;
+  }
+  return current;
 }
 
-//Honestly not sure this function is necessary for the end product, I believe it is mainly used to fill empty courts at the start of a practice
-//Only leaving it in for now because I commented it
-export async function fillEmptyCourts(code, numCourts) {
-	//Gets all queue chips relevant to the current practice that on courts and only outputs the court number (the projection is like a SELECT with 1 meaning true) 
-	//Also since this is a find you need toArray() since you might get multiple objects
-  const playing = await queueChips
-    .find(
-      { practiceCode: code, status: QUEUE_STATUS.PLAYING },
-      { projection: { courtNumber: 1 } }
-    )
-    .toArray();
-	//Create a new set (meaning no duplicates) of just the court numbers, this is all of the courts that currently have games
-  const taken = new Set(playing.map((c) => c.courtNumber));
-
-  //Start at 1 since courts are not 0 indexed, courts start at 1 and go to numCourts (2,3,4 etc...)
-  for (let n = 1; n <= numCourts; n++) {
-    //If court is full, skip this iteration of the for loop
-    if (taken.has(n)) continue;
-    //If court is not full, populate it with a waiting queue chip
-    const chip = await queueChips.findOneAndUpdate(
-      {
-        //QueueChip is relevant to this practice, has a waiting status, and has exactly 4 players
-        practiceCode: code,
-        status: QUEUE_STATUS.WAITING,
-        $expr: { $eq: [{ $size: "$players" }, 4] },
-      },
-      {
-        $set: {
-          status: QUEUE_STATUS.PLAYING,
-          courtNumber: n,
-          playingStartTime: Date.now(),
-        },
-      },
-      { sort: { createdAt: 1 } },
-    );
-    //If the find one and update fails, break out of the for loop
-    if (!chip) break;
-  }
+export async function getPractice(practiceCode) {
+  return await practices.findOne({code: practiceCode})
 }
 
 //Critical helper function which gets the dashboard state (queue chips, courts, list of admins)

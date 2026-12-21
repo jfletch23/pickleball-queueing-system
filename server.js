@@ -46,7 +46,6 @@ app.post("/api/practice/:code/delete", routes.authentication_middleware, routes.
 app.post("/api/practice/:code/player/enqueue", routes.authentication_middleware, routes.checkPracticeExists, routes.enqueuePlayer);
 app.patch("/api/practice/:code/queue/:queueChipId/enqueue", routes.authentication_middleware, routes.checkPracticeExists, routes.specificEnqueuePlayer);
 app.get("/api/practice/:code/state", routes.authentication_middleware, routes.checkPracticeExists, routes.getState);
-app.post("/api/practice/:code/queue/ready", routes.authentication_middleware, routes.checkPracticeExists, routes.readyQueueChip);
 app.post("/api/practice/:code/game/end", routes.authentication_middleware, routes.checkPracticeExists, routes.endGame);
 
 app.post("/api/practice/:code/player/appointadmin", routes.authentication_middleware, routes.checkPracticeExists, routes.appointAdmin);
