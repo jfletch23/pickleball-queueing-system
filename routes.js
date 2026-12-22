@@ -808,6 +808,10 @@ export async function acceptJoinRequest(req, res) {
     if (!updated) {
       return res.status(400).json({error : "Request not found or party is full"})
     }
+    //If party is now full and there are still outstanding join requests, remove them
+    if (updated.players.length === MAX_PARTY_SIZE && updated.requests.length !== 0) {
+      await parties.updateOne({_id: req.party._id}, {$set: {requests: []}})
+    }
     //Player is in a party now, so cancel their requests to every other party
     await parties.updateMany({practiceCode: code}, {$pull: {requests: {playerId: pid}}})
     //Get updated state and broadcast it to the websocket

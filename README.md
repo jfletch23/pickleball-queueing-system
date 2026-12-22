@@ -70,6 +70,7 @@ Casey
 - Allow parties to enqueue into specific queue chips that have space
 - Make way to reveal password on login page (like a little eye button)
 - Make practice code a button that when you click on it copies it into user's clipboard
+- Possibly send a message when the user has been rejected from a party (note case where user is rejected because party is full)
 - Comment code fully
 - Get notifications fully tested and working
 - Handle what happens to parties once they are playing
