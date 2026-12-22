@@ -64,7 +64,6 @@ Casey
 - Server Changes
     - Go through types file and consider changing some server responses to exclude attributes
     - Consider changing catch all endpoint to not just use dist build folder
-    - Add check for leaving queue to prevent player from leaving queue that is not waiting
     - Make sure to check Google Doc comments after doing the above steps for anything else I should do
 - Fix deprecated FormEvent usage in LoginPage.tsx
 - Look into "as DashboardState" lines and if I need to add them to instances where they don't exist or remove them from instances where they do exist

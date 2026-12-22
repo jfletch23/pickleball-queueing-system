@@ -705,6 +705,15 @@ export async function requestJoinParty(req, res) {
     if (existing) {
       return res.status(400).json({ error: "Player is already in a party, leave current party in order to request to join a new one" });
     }
+    //Check if player is already in a WAITING or PLAYING queue chip (don't think this currently possible with UI more of a just in case check)
+    const alreadyInQueue = await queueChips.findOne({
+      practiceCode: code, 
+      status: {$in: [QUEUE_STATUS.WAITING, QUEUE_STATUS.PLAYING]}, 
+      players: {$in: [pid]}
+    })
+    if (alreadyInQueue) {
+      return res.status(409).json({error: "You cannot request to join this party because you're already in the queue or on a court"})
+    }
     //Just updating 1 party since you can only request to join 1 party at a time
     const result = await parties.updateOne(
       //FILTER: id, have not already requested to join this party, and party has capacity
