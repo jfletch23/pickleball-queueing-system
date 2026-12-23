@@ -32,7 +32,8 @@ app.use(
 //Notably needs to be above auhentication middleware so I can actually load the website to log into the website
 const __filename = fileURLToPath(import.meta.url);
 const __dirname = path.dirname(__filename);
-app.use(express.static(path.join(__dirname, "dist")));
+const distPath = path.join(__dirname, "..", "dist");
+app.use(express.static(distPath));
 
 //-----------AUTHENTICATION ENDPOINTS-----------------------
 app.post("/api/create/practice", routes.createPractice);
@@ -165,7 +166,7 @@ app.post(
 //Also have code on the front-end that renders a custom 404 not found page with a home page button (see App.tsx)
 //Basically if my previous middleware does not catch the request it fallsback to this middleware which will always serve the index.html file
 app.get("/{*path}", (_req, res) => {
-	res.sendFile("index.html", { root: "dist" });
+	res.sendFile("index.html", { root: distPath });
 });
 
 //--------------WEBSOCKET---------------------
