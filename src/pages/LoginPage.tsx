@@ -1,4 +1,4 @@
-import { useState, type FormEvent } from 'react';
+import { useState, type SubmitEvent } from 'react';
 import {type User } from '../types';
 
 type AuthMode = 'join' | 'create';
@@ -14,7 +14,7 @@ export default function LoginPage({ onEnter }: LoginPageProps) {
   const [practiceCode, setPracticeCode] = useState('');
   const [numCourts, setNumCourts] = useState(4);
 
-  async function handleSubmit(e: FormEvent<HTMLFormElement>) {
+  async function handleSubmit(e: SubmitEvent<HTMLFormElement>) {
     e.preventDefault();
     if (mode === "create") {
       const create_practice = await fetch("/api/create/practice", {

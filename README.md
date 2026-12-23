@@ -65,7 +65,6 @@ Casey
     - Go through types file and consider changing some server responses to exclude attributes
     - Consider changing catch all endpoint to not just use dist build folder
     - Make sure to check Google Doc comments after doing the above steps for anything else I should do
-- Fix deprecated FormEvent usage in LoginPage.tsx
 - Look into "as DashboardState" lines and if I need to add them to instances where they don't exist or remove them from instances where they do exist
 - Allow parties to enqueue into specific queue chips that have space
 - Make way to reveal password on login page (like a little eye button)
