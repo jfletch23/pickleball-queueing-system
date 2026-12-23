@@ -1,4 +1,4 @@
-const PRACTICE_CODE = '86AJ1Q';
+const PRACTICE_CODE = "86AJ1Q";
 const BASE_URL = `http://localhost:3001/api/practice/${PRACTICE_CODE}`;
 const NUM_PLAYERS = 25;
 
@@ -7,82 +7,85 @@ const NUM_PLAYERS = 25;
 // Helper to strip metadata (Path, HttpOnly, etc.) from Set-Cookie headers
 // turning them into a valid Cookie header string (e.g., "session=...; session.sig=...")
 function extractCookieHeader(setCookieHeader) {
-  if (!setCookieHeader) return '';
-  return setCookieHeader
-    .split(/,(?=[^;,]*=)/) // Handle multiple Set-Cookie headers if combined
-    .map(cookie => cookie.split(';')[0].trim()) // Keep only the "name=value" part
-    .join('; ');
+	if (!setCookieHeader) return "";
+	return setCookieHeader
+		.split(/,(?=[^;,]*=)/) // Handle multiple Set-Cookie headers if combined
+		.map((cookie) => cookie.split(";")[0].trim()) // Keep only the "name=value" part
+		.join("; ");
 }
 
 async function seedData() {
-  console.log(`🌱 Starting seed script for practice: ${PRACTICE_CODE}\n`);
+	console.log(`🌱 Starting seed script for practice: ${PRACTICE_CODE}\n`);
 
-  try {    
-    // ---------------------------------------------------------
-    // STEP 1: Join Practice 25 times
-    // ---------------------------------------------------------
-    console.log(`[Step 1] Creating ${NUM_PLAYERS} players...`);
-    const playerCookies = []
-    const playerIds = [];
+	try {
+		// ---------------------------------------------------------
+		// STEP 1: Join Practice 25 times
+		// ---------------------------------------------------------
+		console.log(`[Step 1] Creating ${NUM_PLAYERS} players...`);
+		const playerCookies = [];
+		const playerIds = [];
 
-    for (let i = 1; i <= NUM_PLAYERS; i++) {
-      const username = `player${i}`;
-      const password = `pass${i}`;
+		for (let i = 1; i <= NUM_PLAYERS; i++) {
+			const username = `player${i}`;
+			const password = `pass${i}`;
 
-      const response = await fetch(`${BASE_URL}/join`, {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ username, password })
-      });
+			const response = await fetch(`${BASE_URL}/join`, {
+				method: "POST",
+				headers: { "Content-Type": "application/json" },
+				body: JSON.stringify({ username, password }),
+			});
 
-      if (!response.ok) throw new Error(`Join failed for ${username}: ${response.statusText}`);
+			if (!response.ok)
+				throw new Error(`Join failed for ${username}: ${response.statusText}`);
 
-      // Extract the session cookie sent back by Express
-      const rawCookie = response.headers.get('set-cookie');
-      if (!rawCookie) {
-        throw new Error(`No session cookie received for ${username}`);
-      }
-      const cleanedCookie = extractCookieHeader(rawCookie)
-      
-      const data = await response.json();
-      
-      const newPlayerId = data.user.id
-      playerIds.push(newPlayerId)
+			// Extract the session cookie sent back by Express
+			const rawCookie = response.headers.get("set-cookie");
+			if (!rawCookie) {
+				throw new Error(`No session cookie received for ${username}`);
+			}
+			const cleanedCookie = extractCookieHeader(rawCookie);
 
-      playerCookies.push(cleanedCookie); // Save this player's specific cookie
-    }
-    console.log(`\n🎉 Successfully collected ${playerIds.length} player IDs.\n`);
+			const data = await response.json();
 
-    // ---------------------------------------------------------
-    // STEP 2: Enqueue all 25 players
-    // ---------------------------------------------------------
-    console.log(`[Step 2] Enqueuing ${NUM_PLAYERS} players...`);
-    const queueChipIdsSet = new Set();
+			const newPlayerId = data.user.id;
+			playerIds.push(newPlayerId);
 
-    for (let i = 0; i < playerIds.length; i++) {
-      const playerId = playerIds[i];
-      const playerCookie = playerCookies[i]
+			playerCookies.push(cleanedCookie); // Save this player's specific cookie
+		}
+		console.log(
+			`\n🎉 Successfully collected ${playerIds.length} player IDs.\n`,
+		);
 
-      const response = await fetch(`${BASE_URL}/player/enqueue`, {
-        method: 'POST',
-        headers: { 
-          'Content-Type': 'application/json',
-          "Cookie" : playerCookie 
-        },
-        body: JSON.stringify({ playerId })
-      });
+		// ---------------------------------------------------------
+		// STEP 2: Enqueue all 25 players
+		// ---------------------------------------------------------
+		console.log(`[Step 2] Enqueuing ${NUM_PLAYERS} players...`);
 
-      if (!response.ok) throw new Error(`Enqueue failed for playerId ${playerId}: ${response.statusText} and status code is ${response.status}`);
-      
-      console.log(`✅ Enqueued player ${i + 1}/${NUM_PLAYERS}`);
+		for (let i = 0; i < playerIds.length; i++) {
+			const playerId = playerIds[i];
+			const playerCookie = playerCookies[i];
 
-    }
+			const response = await fetch(`${BASE_URL}/player/enqueue`, {
+				method: "POST",
+				headers: {
+					"Content-Type": "application/json",
+					Cookie: playerCookie,
+				},
+				body: JSON.stringify({ playerId }),
+			});
 
-    console.log(`\n✅ Database seeding complete!`);
+			if (!response.ok)
+				throw new Error(
+					`Enqueue failed for playerId ${playerId}: ${response.statusText} and status code is ${response.status}`,
+				);
 
-  } catch (error) {
-    console.error(`\n❌ Seeding failed:`, error.message);
-  }
+			console.log(`✅ Enqueued player ${i + 1}/${NUM_PLAYERS}`);
+		}
+
+		console.log(`\n✅ Database seeding complete!`);
+	} catch (error) {
+		console.error(`\n❌ Seeding failed:`, error.message);
+	}
 }
 
 // Execute the async function
