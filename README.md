@@ -28,7 +28,6 @@ Coming soon
 
 # Future Work
 
-- Fix bug where when you end a game it initially has a duration of -1:-1
 - Color contrast accessibility checks
 - Add max username length and make truncation works with it in both desktop and mobile mode
 - Add confirmation dialog to leave practice button on mobile since it doesn't say the word leave

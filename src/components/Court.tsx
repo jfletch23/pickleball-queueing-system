@@ -23,7 +23,10 @@ export function CourtCard({
 	onEndGame: (() => void) | undefined;
 	onClick: (() => void) | undefined;
 }) {
-	const elapsed = court ? Math.floor((now - court.playingStartTime) / 1000) : 0;
+	const rawSeconds = court
+		? Math.floor((now - court.playingStartTime) / 1000)
+		: 0;
+	const elapsed = Math.max(0, rawSeconds);
 
 	return (
 		<button
