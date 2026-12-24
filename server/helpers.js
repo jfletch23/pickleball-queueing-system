@@ -7,7 +7,6 @@ export const QUEUE_STATUS = Object.freeze({
 	WAITING: "waiting",
 	PLAYING: "playing",
 	COMPLETED: "completed",
-	CANCELLED: "cancelled",
 });
 
 export const MAX_QUEUE_CHIP_SIZE = 4;

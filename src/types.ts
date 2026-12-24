@@ -1,63 +1,100 @@
-//User type does not need anything else (password, or isAdmin). Just need to reference the id and the username
-export interface User {
-	id: string;
-	username: string;
+import { z } from "zod";
+
+//Can't import MongoDB into typescript because it can't be loaded by the browser, so just using Regex to verify I have a valid ObjectId
+export function isValidObjectId(id: string): boolean {
+	return /^[0-9a-fA-F]{24}$/.test(id);
 }
 
-//Use players and _id attributes in QueuePage
-//Can consider changing response from server to not include practiceCode, status, and createdAt
-//Also note that the server response also includes a courtNumber (which can be null) and a playingStartTime (which can be null), see Court type below
-export interface QueueChip {
-	_id: string;
-	practiceCode: string;
-	players: User[];
-	status: string;
-	createdAt: Date;
-}
+const MongoDBIDSchema = z
+	.string()
+	.refine((val) => isValidObjectId(val), { message: "Invalid objectId" });
 
-//Use players, courtNumber, and _id attributes in QueuePage
-//Use court.playingStartTime in Court component
-//Extends QueueChip since a Court is a specific type of QueueChip with a status of "playing"
-export interface Court extends QueueChip {
-	courtNumber: number;
-	playingStartTime: number; //Date.now() returns a number
-}
+//Converts ISO string into Date type allowing access to Date methods
+const DateSchema = z.string().transform((val) => new Date(val));
 
-//Use players, _id, leaderId, and requests attributes in QueuePage
-//Can consider changing response from server to not include createdAt attribute since it is not used on client
-export interface PartyLobby {
-	_id: string;
-	players: User[];
-	createdAt: number;
-	leaderId: string;
-	requests: PartyJoinRequest[];
-}
+const UserSchema = z.object({
+	id: MongoDBIDSchema,
+	username: z.string(),
+});
 
-//Use id and username attributes in Party component
-//Can consider changing response from server to not include requestedAt attribute
-export interface PartyJoinRequest {
-	id: string;
-	username: string;
-	requestedAt: Date;
-}
+//Enum taken from helpers.js
+const ChipStatusSchema = z.enum(["waiting", "playing", "completed"]);
 
-//Dashboard state type used for all of the state information from the websocket to the dashboard
-//All attributes from this type are used
-export interface DashboardState {
-	queue: QueueChip[];
-	courts: Court[];
-	admins: string[];
-	parties: PartyLobby[];
-}
+//The base chip schema without the courtNumber or playingStartTime or a specific status
+const BaseChipSchema = z.object({
+	_id: MongoDBIDSchema,
+	practiceCode: z.string().length(6),
+	players: z.array(UserSchema),
+	status: ChipStatusSchema,
+	createdAt: DateSchema,
+});
 
+//QueueChip with the specific status of waiting and a null value for courtNumber and playingStartTime
+const QueueChipSchema = BaseChipSchema.extend({
+	status: z.literal("waiting"),
+	courtNumber: z.null(),
+	playingStartTime: z.null(),
+});
+
+//Court Schema with the specific status of playing and a positive number for courtNumber and playingStartTime (playingStartTime is a Unix timestamp as opposed to an ISO string)
+const CourtSchema = BaseChipSchema.extend({
+	status: z.literal("playing"),
+	courtNumber: z.number().positive(),
+	playingStartTime: z.number().positive(),
+});
+
+export const DashboardStateSchema = z.object({
+	queue: z.array(QueueChipSchema),
+	courts: z.array(CourtSchema),
+	admins: z.array(MongoDBIDSchema),
+});
+
+//Now moving on to party related schemas, starting with the party request
+const PartyRequestSchema = z.object({
+	id: MongoDBIDSchema,
+	username: z.string(),
+	requestedAt: DateSchema,
+});
+
+const PartySchema = z.object({
+	_id: MongoDBIDSchema,
+	players: z.array(UserSchema),
+	createdAt: DateSchema,
+	leaderId: MongoDBIDSchema,
+	requests: z.array(PartyRequestSchema),
+});
+
+export const PartyStateSchema = z.object({
+	parties: z.array(PartySchema),
+});
+
+//Special schema for the enqueue party endpoint which responds with both dashboard state and party state info
+export const DashboardWithPartiesSchema = z.object({
+	state: DashboardStateSchema,
+	partyState: PartyStateSchema,
+});
+
+//Exporting my types to be used by rest of the frontend
+export type User = z.infer<typeof UserSchema>;
+export type QueueChip = z.infer<typeof QueueChipSchema>;
+export type Court = z.infer<typeof CourtSchema>;
+export type Party = z.infer<typeof PartySchema>;
+export type DashboardState = z.infer<typeof DashboardStateSchema>;
+export type PartyState = z.infer<typeof PartyStateSchema>;
+export type PartyJoinRequest = z.infer<typeof PartyRequestSchema>;
+export type DashboardWithPartiesState = z.infer<
+	typeof DashboardWithPartiesSchema
+>;
+
+//Not using Zod for theme stuff because it does not come from server is just overkill
 //The different types of themes along with info about them such as a description and an array of swatches
 export type ThemeName = "forest" | "dark" | "ocean" | "sunset";
 
-export interface ThemeInfo {
+type ThemeInfo = {
 	name: string;
 	description: string;
 	swatches: string[];
-}
+};
 
 export const THEMES: Record<ThemeName, ThemeInfo> = {
 	forest: {

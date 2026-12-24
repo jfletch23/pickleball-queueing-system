@@ -5,12 +5,16 @@ import {
 	QueueEntryDetailView,
 	QueueEntryRow,
 } from "../components/QueueEntry.tsx";
-import type {
-	Court,
-	DashboardState,
-	PartyLobby,
-	QueueChip,
-	User,
+import {
+	type Court,
+	type DashboardState,
+	DashboardStateSchema,
+	DashboardWithPartiesSchema,
+	type Party,
+	type PartyState,
+	PartyStateSchema,
+	type QueueChip,
+	type User,
 } from "../types";
 import { useQueueSocket } from "../useQueueSocket";
 
@@ -57,7 +61,7 @@ export default function QueuePage({
 	const isAdmin = promotedAdminIds.has(user.id);
 
 	//Similar to the courts and queue useStates above but for parties, which is the last dynamic state component of the page
-	const [partyLobbies, setPartyLobbies] = useState<PartyLobby[]>([]);
+	const [partyLobbies, setPartyLobbies] = useState<Party[]>([]);
 
 	//Derived state, it is the ID of the queue chip that has the current user, is null if the current user is not in a queue chip
 	const userCurrentQueueChipId =
@@ -91,7 +95,7 @@ export default function QueuePage({
 
 	//Similar to above applyState function but for party state, needs to be a separate function because I need to call it separately (see below)
 	//This goes back to my server architecture of having a separate getDashboardState function from getPartiesState
-	function applyPartyState(partyState: DashboardState) {
+	function applyPartyState(partyState: PartyState) {
 		setPartyLobbies(partyState.parties);
 	}
 
@@ -125,10 +129,16 @@ export default function QueuePage({
 				window.alert(data?.error ?? "Something went wrong, please try again.");
 				return;
 			}
+			//Using Zod for parsing and validation to turn datatype any into DashboardState datatype
+			const state = DashboardStateSchema.parse(data);
 			//Update page state
-			applyState(data as DashboardState);
-		} catch {
-			window.alert("Could not reach the server.");
+			applyState(state);
+		} catch (error) {
+			if (error instanceof Error) {
+				window.alert(error.message);
+			} else {
+				window.alert("Could not reach the server.");
+			}
 		}
 	}
 
@@ -148,7 +158,9 @@ export default function QueuePage({
 				window.alert(data?.error ?? "Something went wrong, please try again.");
 				return;
 			}
-			applyPartyState(data);
+			//Zod for validation and parsing to change data from any type to PartyState type
+			const partyState = PartyStateSchema.parse(data);
+			applyPartyState(partyState);
 		} catch (err) {
 			if (err instanceof Error) {
 				window.alert(`Could not reach server. ${err.message}`);
@@ -179,7 +191,13 @@ export default function QueuePage({
 				},
 			);
 			const data = await response.json();
-			applyPartyState(data);
+			if (!response.ok) {
+				window.alert(data?.error ?? "There was an error creating the party");
+				return;
+			}
+			//Zod for validation and parsing to change data from any type to PartyState type
+			const partyState = PartyStateSchema.parse(data);
+			applyPartyState(partyState);
 		} catch (error) {
 			if (error instanceof Error) {
 				window.alert(`Error creating the party: ${error.message}`);
@@ -211,7 +229,15 @@ export default function QueuePage({
 				},
 			);
 			const data = await response.json();
-			applyPartyState(data);
+			if (!response.ok) {
+				window.alert(
+					data?.error ?? "There was an error accepting the party join request",
+				);
+				return;
+			}
+			//Zod for validation and parsing to change data from any type to PartyState type
+			const partyState = PartyStateSchema.parse(data);
+			applyPartyState(partyState);
 		} catch (error) {
 			if (error instanceof Error) {
 				window.alert(`Error accepting party request: ${error.message}`);
@@ -235,7 +261,15 @@ export default function QueuePage({
 				},
 			);
 			const data = await response.json();
-			applyPartyState(data);
+			if (!response.ok) {
+				window.alert(
+					data?.error ?? "There was an error rejecting the party join request",
+				);
+				return;
+			}
+			//Zod for validation and parsing to change data from any type to PartyState type
+			const partyState = PartyStateSchema.parse(data);
+			applyPartyState(partyState);
 		} catch (error) {
 			if (error instanceof Error) {
 				window.alert(`Error rejecting party request: ${error.message}`);
@@ -264,9 +298,14 @@ export default function QueuePage({
 				},
 			);
 			const data = await response.json();
-			//Need to call setPartyLobbies to update state with 1 less party (just how the current system is working on the server, may change to make party lobby persist in the future)
-			setPartyLobbies(data.partyState.parties);
-			applyState(data.state as DashboardState);
+			if (!response.ok) {
+				window.alert(data?.error ?? "There was an error enqueuing the party");
+				return;
+			}
+			const combinedState = DashboardWithPartiesSchema.parse(data);
+			//Need to call applyPartyState to update state with 1 less party (just how the current system is working on the server, may change to make party lobby persist in the future)
+			applyPartyState(combinedState.partyState);
+			applyState(combinedState.state);
 		} catch (error) {
 			if (error instanceof Error) {
 				window.alert(
@@ -326,11 +365,15 @@ export default function QueuePage({
 
 			const data = await res.json();
 			if (!res.ok) {
-				window.alert(data?.error ?? "Something went wrong, please try again.");
+				window.alert(
+					data?.error ?? "Something went wrong joining the specific queue chip",
+				);
 				return;
 			}
 			//Update page state
-			applyState(data as DashboardState);
+			//Using Zod for validation and parsing to convert any type into DashboardState type
+			const state = DashboardStateSchema.parse(data);
+			applyState(state);
 		} catch {
 			window.alert("Could not reach server");
 		}

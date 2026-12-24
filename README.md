@@ -28,13 +28,9 @@ Coming soon
 
 # Future Work
 
-- Server Changes
-  - Go through types file and consider changing some server responses to exclude attributes
-  - Consider changing catch all endpoint to not just use dist build folder
-  - Make sure to check Google Doc comments after doing the above steps for anything else I should do
 - Fix dark mode with new open Court cards and selected yellow queue chip
+- Fix hover style on You're On Court # banner
 - Fix bug where when you end a game it initially has a duration of -1:-1
-- Look into "as DashboardState" lines and if I need to add them to instances where they don't exist or remove them from instances where they do exist
 - Allow parties to enqueue into specific queue chips that have space
 - Make way to reveal password on login page (like a little eye button)
 - Make practice code a button that when you click on it copies it into user's clipboard

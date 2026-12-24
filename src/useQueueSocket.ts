@@ -1,12 +1,12 @@
 import { useEffect, useRef } from "react";
-import type { DashboardState } from "./types";
+import type { DashboardState, PartyState } from "./types";
 
 //React knows this is a custom hook because of the name convention (starts with use and then has a capital letter)
 
 //Handlers to call for different message types (state, party, or practice_deleted)
 type Handlers = {
 	onState: (state: DashboardState) => void;
-	onPartyState: (state: DashboardState) => void;
+	onPartyState: (state: PartyState) => void;
 	onDeleted?: () => void;
 	onError: (error: string) => void;
 };

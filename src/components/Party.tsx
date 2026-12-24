@@ -1,5 +1,5 @@
 // Party lobby row
-import type { PartyJoinRequest, PartyLobby } from "../types";
+import type { Party, PartyJoinRequest } from "../types";
 
 export function PartyLobbyRow({
 	lobby,
@@ -15,7 +15,7 @@ export function PartyLobbyRow({
 	onAccept,
 	onReject,
 }: {
-	lobby: PartyLobby;
+	lobby: Party;
 	isUserLobby: boolean;
 	isPartyLeader: boolean;
 	canJoin: boolean;
