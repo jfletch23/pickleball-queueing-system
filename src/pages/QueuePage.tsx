@@ -496,19 +496,19 @@ export default function QueuePage({
 			{/* Header */}
 			<header className="bg-th-header shadow-sm sticky top-0 z-10 border-b border-th">
 				<div className="max-w-6xl mx-auto px-4 h-16 flex items-center gap-4">
-					<div className="flex items-center gap-2 flex-1">
+					<div className="hidden sm:flex items-center gap-2 flex-1">
 						<img
 							src="/pickleball-bat-and-ball-free-vector.jpg"
 							alt="Pickleball"
 							className="w-8 h-8 object-cover rounded-full"
 						/>
-						<span className="font-bold text-th-heading text-lg hidden sm:block">
+						<span className="font-bold text-th-heading text-lg">
 							Pickleball Queue
 						</span>
 					</div>
 
-					<div className="flex items-center gap-1.5 sm:gap-2">
-						<div className="sm:flex items-center gap-1.5 px-3 py-1.5 bg-th-primary-light rounded-lg">
+					<div className="flex flex-1 sm:flex-none items-center gap-1.5 sm:gap-2">
+						<div className="sm:flex mr-auto items-center gap-1.5 px-3 py-1.5 bg-th-primary-light rounded-lg">
 							<span className="hidden sm:flex text-xs font-medium text-th-primary-light">
 								Practice
 							</span>
@@ -519,7 +519,7 @@ export default function QueuePage({
 
 						{isAdmin && (
 							<span>
-								<span className="hidden sm:inline text-xs font-bold text-orange-700 bg-orange-100 px-2 py-1 rounded-full">
+								<span className="hidden sm:inline text-xs font-bold text-th-primary-light bg-th-primary-light px-2 py-1 rounded-full">
 									Admin
 								</span>
 								<span className="sm:hidden">🛡️</span>
@@ -537,9 +537,9 @@ export default function QueuePage({
 							<button
 								type="button"
 								onClick={handleDeletePractice}
-								className="text-sm font-medium text-red-600 hover:text-white hover:bg-red-500 border border-red-200 hover:border-red-500 transition-colors px-2 sm:px-3 py-1.5 rounded-lg cursor-pointer"
+								className="text-sm font-medium text-red-600 hover:text-white hover:bg-red-500 border border-th hover:border-th-primary transition-colors px-2 sm:px-3 py-1.5 rounded-lg cursor-pointer"
 							>
-								<span className="sm:hidden">🗑</span>
+								<span className="sm:hidden">🗑️</span>
 								<span className="hidden sm:inline">End Practice</span>
 							</button>
 						)}
@@ -570,7 +570,7 @@ export default function QueuePage({
 				{(userOnCourt !== null ||
 					(userCurrentQueueChipId !== null && userQueuePosition > 0)) && (
 					<div
-						className={`rounded-2xl p-4 flex items-center gap-3 ${
+						className={`rounded-2xl p-4 flex items-center gap-3 pointer-events-none ${
 							userOnCourt !== null
 								? "bg-th-primary text-white"
 								: "bg-yellow-50 border-2 border-yellow-300"

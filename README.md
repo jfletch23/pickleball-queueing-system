@@ -29,8 +29,9 @@ Coming soon
 # Future Work
 
 - Fix dark mode with new open Court cards and selected yellow queue chip
-- Fix hover style on You're On Court # banner
 - Fix bug where when you end a game it initially has a duration of -1:-1
+- Add max username length and make truncation works with it in both desktop and mobile mode
+- Add confirmation dialog to leave practice button on mobile since it doesn't say the word leave
 - Allow parties to enqueue into specific queue chips that have space
 - Make way to reveal password on login page (like a little eye button)
 - Make practice code a button that when you click on it copies it into user's clipboard
