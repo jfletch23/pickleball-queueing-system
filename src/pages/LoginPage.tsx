@@ -65,14 +65,18 @@ export default function LoginPage({ onEnter }: LoginPageProps) {
 				const result = await join_practice.json();
 				const user: User = result.user;
 				const code: string = result.code;
-				onEnter(user, code, numCourts);
+				//Choosing to not use the numCourts useState for consistency since I also don't use the practiceCode useState above with the code variable
+				const courtNum: number = result.numCourts;
+				onEnter(user, code, courtNum);
 			}
 			//Logging in as a pre-existing user
 			else if (join_practice.status === 200) {
 				const output = await join_practice.json();
 				const code: string = output.code;
 				const user: User = output.user;
-				onEnter(user, code, numCourts);
+				//Choosing to not use the numCourts useState for consistency since I also don't use the practiceCode useState above with the code variable
+				const courtNum: number = output.numCourts;
+				onEnter(user, code, courtNum);
 			} else if (join_practice.status === 404) {
 				window.alert("Invalid practice code");
 				setPracticeCode("");

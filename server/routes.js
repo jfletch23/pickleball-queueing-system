@@ -288,6 +288,7 @@ export async function joinPractice(req, res) {
 				return res.status(201).json({
 					code: code,
 					user: { id: player.id, username: player.username },
+					numCourts: req.practice.numCourts,
 				});
 			}
 		} //end of if block saying player does not exist
@@ -303,7 +304,12 @@ export async function joinPractice(req, res) {
 				req.session.practiceCode = code;
 				return res
 					.status(200)
-					.json({ success: "Successfully logged in", code: code, user: user });
+					.json({
+						success: "Successfully logged in",
+						code: code,
+						user: user,
+						numCourts: req.practice.numCourts,
+					});
 				//Else block means player.password !== password
 			} else {
 				return res.status(400).json({ error: "Wrong password entered" });

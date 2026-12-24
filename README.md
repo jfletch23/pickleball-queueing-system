@@ -25,19 +25,20 @@ Coming soon
 - MongoDB for storing data
 - WS for WebSockets, used for live communication between different instances of the website
 - Bruno for testing API endpoints
+- Biome for linting and formatting
+- Zod for validation and parsing logic
 
 # Future Work
 
-- Color contrast accessibility checks
-- Add max username length and make truncation works with it in both desktop and mobile mode
-- Add confirmation dialog to leave practice button on mobile since it doesn't say the word leave
-- Allow parties to enqueue into specific queue chips that have space
 - Make way to reveal password on login page (like a little eye button)
-- Make practice code a button that when you click on it copies it into user's clipboard
+- Make alert modals instead of using window.alert
+- Add max username length and make sure truncation works with it in both desktop and mobile mode
+- Add confirmation dialog to leave practice button on mobile since it doesn't say the word leave
 - Possibly send a message when the user has been rejected from a party (note case where user is rejected because party is full)
+- Allow parties to enqueue into specific queue chips that have space
+- Color contrast accessibility checks
 - Comment code fully
 - Get notifications fully tested and working
 - Handle what happens to parties once they are playing
-- Make alert modals instead of using window.alert
 - Add in skill level
 - Improve seed data
