@@ -217,7 +217,7 @@ export function QueueEntryRow({
 			onClick={onClick}
 			className={`flex items-center w-full gap-3 px-4 py-3 rounded-2xl transition-colors cursor-pointer ${
 				isUser
-					? "bg-yellow-50 border-2 border-yellow-300 hover:border-yellow-400"
+					? "queue-banner"
 					: "bg-th-card border border-th hover:shadow-sm hover:border-th-primary"
 			}`}
 		>

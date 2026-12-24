@@ -3,7 +3,7 @@
 
 /* ── App themes ─────────────────────────────────────────────────────────── */
 /* Square brackets mean an HTML attribute selector. so any HTML elements that have a data-theme attribute equal to forest will have these styles applied */
-/* In the app themes section we are am assigning hex color codes to our CSS variables */
+/* In the app themes section we are assigning hex color codes to our CSS variables */
 /* th stands for theme */
 [data-theme="forest"] {
 	--th-page-bg: #f9fafb;
@@ -31,6 +31,11 @@
 	--th-login-sub: #bbf7d0;
 	--th-tab-active: #15803d;
 	--th-tab-border: #16a34a;
+	--th-queue-banner-bg: #fefce8;
+	--th-queue-banner-border: #ffdf20;
+	--th-queue-banner-text: #894b00;
+	--th-court-open-bg: #f3f4f6;
+	--th-court-open-text: #6a7282;
 }
 
 [data-theme="dark"] {
@@ -59,6 +64,11 @@
 	--th-login-sub: #86efac;
 	--th-tab-active: #22c55e;
 	--th-tab-border: #22c55e;
+	--th-queue-banner-bg: #342b21;
+	--th-queue-banner-border: #715617;
+	--th-queue-banner-text: #ffd230;
+	--th-court-open-bg: #253142;
+	--th-court-open-text: #ffffff;
 }
 
 [data-theme="ocean"] {
@@ -87,6 +97,11 @@
 	--th-login-sub: #bfdbfe;
 	--th-tab-active: #1d4ed8;
 	--th-tab-border: #2563eb;
+	--th-queue-banner-bg: #fefce8;
+	--th-queue-banner-border: #ffdf20;
+	--th-queue-banner-text: #894b00;
+	--th-court-open-bg: #f3f4f6;
+	--th-court-open-text: #6a7282;
 }
 
 [data-theme="sunset"] {
@@ -115,6 +130,11 @@
 	--th-login-sub: #fed7aa;
 	--th-tab-active: #c2410c;
 	--th-tab-border: #ea580c;
+	--th-queue-banner-bg: #edf5ff;
+	--th-queue-banner-border: #ffdf20;
+	--th-queue-banner-text: #894b00;
+	--th-court-open-bg: #f3f4f6;
+	--th-court-open-text: #6a7282;
 }
 
 /* ── Base styles ───────────────────────────────────────────────── */
@@ -169,6 +189,10 @@
 		background-color: var(--th-court-active);
 	}
 
+	.bg-th-open-court {
+		background-color: var(--th-court-open-bg);
+	}
+
 	.text-th-heading {
 		color: var(--th-heading);
 	}
@@ -186,6 +210,10 @@
 	}
 	.text-th-timer {
 		color: var(--th-court-timer);
+	}
+
+	.text-th-open-court {
+		color: var(--th-court-open-text);
 	}
 
 	.border-th {
@@ -214,5 +242,11 @@
 	.tab-th-active {
 		color: var(--th-tab-active);
 		border-bottom-color: var(--th-tab-border);
+	}
+
+	.queue-banner {
+		background-color: var(--th-queue-banner-bg);
+		border-color: var(--th-queue-banner-border);
+		color: var(--th-queue-banner-text);
 	}
 }

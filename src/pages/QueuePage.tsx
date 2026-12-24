@@ -537,7 +537,7 @@ export default function QueuePage({
 							<button
 								type="button"
 								onClick={handleDeletePractice}
-								className="text-sm font-medium text-red-600 hover:text-white hover:bg-red-500 border border-th hover:border-th-primary transition-colors px-2 sm:px-3 py-1.5 rounded-lg cursor-pointer"
+								className="text-sm font-bold text-red-600 hover:text-white hover:bg-red-500 border border-th hover:border-th-primary transition-colors px-2 sm:px-3 py-1.5 rounded-lg cursor-pointer"
 							>
 								<span className="sm:hidden">🗑️</span>
 								<span className="hidden sm:inline">End Practice</span>
@@ -568,33 +568,27 @@ export default function QueuePage({
 			<main className="max-w-6xl mx-auto px-4 py-6 space-y-6">
 				{/* Status Banner */}
 				{(userOnCourt !== null ||
-					(userCurrentQueueChipId !== null && userQueuePosition > 0)) && (
-					<div
-						className={`rounded-2xl p-4 flex items-center gap-3 pointer-events-none ${
-							userOnCourt !== null
-								? "bg-th-primary text-white"
-								: "bg-yellow-50 border-2 border-yellow-300"
-						}`}
-					>
-						<span className="text-2xl sm:text-3xl shrink-0">
-							{userOnCourt !== null ? "🏓" : "⏳"}
-						</span>
-						<div className="min-w-0">
-							{userOnCourt !== null ? (
-								<>
-									<div className="font-bold text-lg sm:text-xl">
-										You're on Court {userOnCourt.courtNumber}!
-									</div>
-									<div className="text-sm opacity-80">Enjoy your game!</div>
-								</>
-							) : (
-								<div className="font-bold text-lg sm:text-xl text-yellow-800">
+					(userCurrentQueueChipId !== null && userQueuePosition > 0)) &&
+					(userOnCourt !== null ? (
+						<div className="rounded-2xl p-4 flex items-center gap-3 bg-th-primary text-white pointer-events-none">
+							<span className="text-2xl sm:text-3xl shrink-0">🏓</span>
+							<div className="min-w-0">
+								<div className="font-bold text-lg sm:text-xl">
+									You're on Court {userOnCourt.courtNumber}!
+								</div>
+								<div className="text-sm opacity-80">Enjoy your game!</div>
+							</div>
+						</div>
+					) : (
+						<div className="rounded-2xl p-4 flex items-center gap-3 queue-banner">
+							<span className="text-2xl sm:text-3xl shrink-0">⏳</span>
+							<div className="min-w-0">
+								<div className="font-bold text-lg sm:text-xl">
 									You're #{userQueuePosition} in the queue
 								</div>
-							)}
+							</div>
 						</div>
-					</div>
-				)}
+					))}
 
 				{/* Loading Spinner */}
 				{loading ? (
@@ -677,10 +671,10 @@ export default function QueuePage({
 							</div>
 
 							{partyLobbies.length === 0 ? (
-								<div className="text-center py-8 text-th-muted border-2 border-dashed border-th rounded-2xl">
+								<div className="text-center py-8 border-2 border-dashed border-th rounded-2xl">
 									<div className="text-2xl mb-1">🙁</div>
 									<div className="font-semibold">No open parties</div>
-									<div className="text-xs mt-0.5">
+									<div className="text-th-muted text-xs mt-0.5">
 										Start one to play with friends.
 									</div>
 								</div>
@@ -745,7 +739,7 @@ export default function QueuePage({
 										<button
 											type="button"
 											onClick={handleLeaveQueue}
-											className="px-4 py-2 rounded-xl text-sm font-bold bg-white hover:bg-red-50 text-red-600 border border-red-200 hover:border-red-300 transition-colors cursor-pointer"
+											className="px-4 py-2 rounded-xl text-sm font-bold text-red-600 hover:text-white hover:bg-red-500 border border-th hover:border-th-primary transition-colors cursor-pointer"
 										>
 											Leave Queue
 										</button>

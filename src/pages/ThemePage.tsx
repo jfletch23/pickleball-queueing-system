@@ -40,7 +40,7 @@ export default function ThemePage({
 								type="button"
 								key={key}
 								onClick={() => onSelect(key)}
-								className={`text-left rounded-2xl p-5 border-2 bg-th-card transition-all ${
+								className={`text-left rounded-2xl p-5 border-2 bg-th-card transition-all cursor-pointer ${
 									isActive
 										? "border-th-primary shadow-lg"
 										: "border-th hover:border-th-primary hover:shadow-md"

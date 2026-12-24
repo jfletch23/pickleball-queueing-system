@@ -34,11 +34,11 @@ export function CourtCard({
 			{/* Header */}
 			<div
 				className={`px-4 py-3 flex items-center justify-between gap-2 ${
-					court ? "bg-th-court" : "bg-gray-100"
+					court ? "bg-th-court" : "bg-th-open-court"
 				}`}
 			>
 				<span
-					className={`font-bold text-sm shrink-0 ${court ? "text-white" : "text-gray-500"}`}
+					className={`font-bold text-sm shrink-0 ${court ? "text-white" : "text-th-open-court"}`}
 				>
 					Court {courtNumber}
 				</span>
