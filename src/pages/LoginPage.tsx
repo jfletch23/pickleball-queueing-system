@@ -1,3 +1,4 @@
+import { IconEye, IconEyeOff } from "@tabler/icons-react";
 import { type SubmitEvent, useState } from "react";
 import type { User } from "../types";
 
@@ -11,6 +12,7 @@ export default function LoginPage({ onEnter }: LoginPageProps) {
 	const [mode, setMode] = useState<AuthMode>("join");
 	const [username, setUsername] = useState("");
 	const [password, setPassword] = useState("");
+	const [showPassword, setShowPassword] = useState(false);
 	const [practiceCode, setPracticeCode] = useState("");
 	const [numCourts, setNumCourts] = useState(4);
 
@@ -160,15 +162,28 @@ export default function LoginPage({ onEnter }: LoginPageProps) {
 								>
 									Password
 								</label>
-								<input
-									id="input-password"
-									type="password"
-									value={password}
-									onChange={(e) => setPassword(e.target.value)}
-									placeholder="Enter password"
-									required
-									className="input-th w-full px-4 py-3 rounded-xl border-2 transition-colors"
-								/>
+								<div className="relative flex w-full items-center">
+									<input
+										id="input-password"
+										type={showPassword ? "text" : "password"}
+										value={password}
+										onChange={(e) => setPassword(e.target.value)}
+										placeholder="Enter password"
+										required
+										className="input-th w-full px-4 py-3 rounded-xl border-2 transition-colors"
+									/>
+									<button
+										type="button"
+										className="absolute right-3 cursor-pointer"
+										onClick={() => setShowPassword((prev) => !prev)}
+									>
+										{showPassword ? (
+											<IconEyeOff size={32} />
+										) : (
+											<IconEye size={32} />
+										)}
+									</button>
+								</div>
 							</div>
 						)}
 

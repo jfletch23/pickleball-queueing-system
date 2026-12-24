@@ -30,7 +30,7 @@ Coming soon
 
 # Future Work
 
-- Make way to reveal password on login page (like a little eye button)
+- Add more tabler icons instead of emojis throughout the app
 - Make alert modals instead of using window.alert
 - Add max username length and make sure truncation works with it in both desktop and mobile mode
 - Add confirmation dialog to leave practice button on mobile since it doesn't say the word leave
