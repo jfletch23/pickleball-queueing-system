@@ -108,9 +108,15 @@ export function PartyLobbyRow({
 
 				<div className="flex-1 min-w-0">
 					<div className="flex items-center gap-1.5">
-						<span className="font-bold text-th-heading text-sm">
-							{lobby.players[0]?.username ?? "Unknown"}'s Party
+						<span className="flex min-w-0">
+							<span className="font-bold text-th-heading text-sm flex-1 min-w-0 truncate">
+								{lobby.players[0].username}
+							</span>
+							<span className="font-bold text-th-heading text-sm shrink-0">
+								's Party
+							</span>
 						</span>
+
 						{/* Red badge for pending requests (owner only) */}
 						{isUserLobby && pendingRequests.length > 0 && (
 							<span className="w-4 h-4 rounded-full bg-red-500 text-white text-[9px] font-black flex items-center justify-center shrink-0">
@@ -131,11 +137,11 @@ export function PartyLobbyRow({
 
 			{/* Bottom row: player name pills + mobile actions */}
 			<div className="flex items-center justify-between mt-3 gap-2">
-				<div className="flex flex-wrap gap-1.5 flex-1">
+				<div className="flex flex-wrap gap-1.5 flex-1 min-w-0">
 					{lobby.players.map((p) => (
 						<span
 							key={p.id}
-							className="text-xs font-medium text-th-body bg-th-page px-2 py-0.5 rounded-full border border-th"
+							className="text-xs font-medium text-th-body bg-th-page px-2 py-0.5 rounded-full border border-th truncate"
 						>
 							{p.username}
 						</span>

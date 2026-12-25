@@ -21,6 +21,13 @@ export default function LoginPage({ onEnter }: LoginPageProps) {
 
 	async function handleSubmit(e: SubmitEvent<HTMLFormElement>) {
 		e.preventDefault();
+		if (username.length > 25) {
+			setError({
+				title: "Alert",
+				message: "Username must be less than 26 characters",
+			});
+			return;
+		}
 		if (mode === "create") {
 			try {
 				const create_practice = await fetch("/api/create/practice", {

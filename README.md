@@ -30,7 +30,6 @@ Coming soon
 
 # Future Work
 
-- Add max username length and make sure truncation works with it in both desktop and mobile mode
 - Add confirmation dialog to leave practice button on mobile since it doesn't say the word leave
 - Possibly send a message when the user has been rejected from a party (note case where user is rejected because party is full)
 - Allow parties to enqueue into specific queue chips that have space

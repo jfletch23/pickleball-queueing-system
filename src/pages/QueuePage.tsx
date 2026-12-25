@@ -579,7 +579,7 @@ export default function QueuePage({
 						</span>
 					</div>
 
-					<div className="flex flex-1 sm:flex-none items-center gap-1.5 sm:gap-2">
+					<div className="flex flex-1 min-w-0 sm:flex-none items-center gap-1.5 sm:gap-2">
 						<div className="sm:flex mr-auto items-center gap-1.5 px-3 py-1.5 bg-th-primary-light rounded-lg">
 							<span className="hidden sm:flex text-xs font-medium text-th-primary-light">
 								Practice
@@ -598,12 +598,10 @@ export default function QueuePage({
 							</span>
 						)}
 
-						{/* Skill circle + username on sm+, just skill circle on mobile */}
-						<div className="flex items-center gap-1.5 px-2 sm:px-3 py-1.5 rounded-lg border border-th">
-							<span className="text-sm font-medium text-th-body">
-								{user.username}
-							</span>
-						</div>
+						{/* Username */}
+						<span className="text-sm font-medium text-th-body flex-1 min-w-0 truncate px-2 sm:px-3 py-1.5 rounded-lg border border-th">
+							{user.username}
+						</span>
 
 						{isAdmin && (
 							<button

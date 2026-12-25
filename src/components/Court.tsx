@@ -169,7 +169,7 @@ export function CourtAdminView({
 									<div className="w-14 h-14 rounded-full flex items-center justify-center text-2xl font-black text-white bg-th-primary mb-2">
 										{player.username.charAt(0)}
 									</div>
-									<div className="font-bold text-th-heading text-sm">
+									<div className="font-bold text-th-heading text-sm max-w-full truncate">
 										{player.username}
 									</div>
 									{isPromoted ? (
