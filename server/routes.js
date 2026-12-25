@@ -84,7 +84,7 @@ export async function checkPartyExists(req, res, next) {
 //---------------ENDPOINTS--------------------------------
 //GET endpoint
 //Route: /api/auth/status
-//Purpose: get the authentication state of the user including their uuid, username, and the current practiceCode
+//Purpose: get the authentication state of the user including their uuid, username, the current practiceCode, and the number of courts in the practice
 export function getAuthStatus(req, res) {
 	//Uses .session cookie defined in server.js
 	//Force browsers and intermediate proxies to never cache auth checks
@@ -97,6 +97,7 @@ export function getAuthStatus(req, res) {
 			uuid: req.session.uuid,
 			username: req.session.username,
 			practiceCode: req.session.practiceCode,
+			numCourts: req.session.numCourts,
 		});
 	} else {
 		return res.status(401).json({ error: "Not authenticated" });
@@ -153,6 +154,7 @@ export async function createPractice(req, res) {
 		req.session.uuid = player.id;
 		req.session.username = player.username;
 		req.session.practiceCode = practice.code;
+		req.session.numCourts = practice.numCourts;
 		return res.status(201).json(practice);
 	} catch (err) {
 		if (err.code === 11000) {
@@ -285,6 +287,7 @@ export async function joinPractice(req, res) {
 				req.session.uuid = player.id;
 				req.session.username = player.username;
 				req.session.practiceCode = code;
+				req.session.numCourts = req.practice.numCourts;
 				return res.status(201).json({
 					code: code,
 					user: { id: player.id, username: player.username },
@@ -302,14 +305,13 @@ export async function joinPractice(req, res) {
 				req.session.uuid = user.id;
 				req.session.username = user.username;
 				req.session.practiceCode = code;
-				return res
-					.status(200)
-					.json({
-						success: "Successfully logged in",
-						code: code,
-						user: user,
-						numCourts: req.practice.numCourts,
-					});
+				req.session.numCourts = req.practice.numCourts;
+				return res.status(200).json({
+					success: "Successfully logged in",
+					code: code,
+					user: user,
+					numCourts: req.practice.numCourts,
+				});
 				//Else block means player.password !== password
 			} else {
 				return res.status(400).json({ error: "Wrong password entered" });

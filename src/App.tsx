@@ -27,8 +27,12 @@ export default function App() {
 	const checkAuthStatus = useCallback(async () => {
 		try {
 			const response = await fetch("/api/auth/status", { cache: "no-store" });
-			if (!response.ok) {
+			if (response.status === 401) {
 				throw new Error("Not authenticated");
+			} else if (!response.ok) {
+				throw new Error(
+					`Fetch auth status response has status of ${response.status}`,
+				);
 			}
 			const data = await response.json();
 			//Data includes UUID and username to construct user object to later set my user use state as
@@ -37,6 +41,7 @@ export default function App() {
 				username: data.username,
 			};
 			setUser(user);
+			setNumCourts(data.numCourts);
 			//Last thing data includes is the 6 digit practice code
 			setPracticeCode(data.practiceCode);
 		} catch (error) {
