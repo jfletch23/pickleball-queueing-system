@@ -1,4 +1,4 @@
-import { IconEye, IconEyeOff } from "@tabler/icons-react";
+import { IconArrowNarrowRight, IconEye, IconEyeOff } from "@tabler/icons-react";
 import { type SubmitEvent, useState } from "react";
 import { ErrorModal } from "@/components/ErrorModal";
 import type { ErrorModalState, User } from "../types";
@@ -288,10 +288,12 @@ export default function LoginPage({ onEnter }: LoginPageProps) {
 						{/* Submit */}
 						<button
 							type="submit"
-							className="bg-th-primary w-full py-3.5 rounded-xl text-base font-bold shadow-lg transition-colors"
+							className="flex items-center justify-center bg-th-primary w-full py-3.5 rounded-xl text-base font-bold shadow-lg transition-colors"
 						>
-							{mode === "join" && "Join Practice →"}
-							{mode === "create" && "Create Practice →"}
+							<span>
+								{mode === "join" ? "Join Practice" : "Create Practice"}
+							</span>
+							<IconArrowNarrowRight />
 						</button>
 
 						<p className="text-center text-xs text-th-muted">

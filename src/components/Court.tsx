@@ -1,3 +1,4 @@
+import { IconArrowNarrowLeft, IconClock } from "@tabler/icons-react";
 import type { Court } from "../types.ts";
 
 function formatTime(totalSeconds: number): string {
@@ -47,8 +48,9 @@ export function CourtCard({
 				</span>
 				{court ? (
 					<div className="flex items-center gap-2 min-w-0">
+						<IconClock className="text-th-timer" />
 						<span className="text-th-timer text-xs font-mono font-bold shrink-0">
-							⏱ {formatTime(elapsed)}
+							{formatTime(elapsed)}
 						</span>
 						{isAdmin && onEndGame && (
 							<button
@@ -130,16 +132,17 @@ export function CourtAdminView({
 					<button
 						type="button"
 						onClick={onBack}
-						className="text-sm font-semibold text-th-muted hover:text-th-heading transition-colors px-2 py-1 rounded-lg cursor-pointer"
+						className="flex items-center text-sm font-semibold text-th-muted hover:text-th-heading transition-colors px-2 py-1 rounded-lg cursor-pointer"
 					>
-						← Courts
+						<IconArrowNarrowLeft />
+						<span>Courts</span>
 					</button>
 					<div className="flex-1">
 						<h1 className="font-bold text-th-heading text-lg">
 							Court {court.courtNumber}
 						</h1>
 						<p className="text-xs text-th-muted">
-							⏱ {formatTime(elapsed)} · {court.players.length}/4 players
+							{formatTime(elapsed)} · {court.players.length}/4 players
 						</p>
 					</div>
 					<button

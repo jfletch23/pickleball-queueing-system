@@ -1,3 +1,4 @@
+import { IconPalette, IconTrash, IconUserShield } from "@tabler/icons-react";
 import { useEffect, useMemo, useRef, useState } from "react";
 import { ConfirmModal } from "@/components/ConfirmModal.tsx";
 import { ErrorModal } from "@/components/ErrorModal.tsx";
@@ -593,7 +594,7 @@ export default function QueuePage({
 								<span className="hidden sm:inline text-xs font-bold text-th-primary-light bg-th-primary-light px-2 py-1 rounded-full">
 									Admin
 								</span>
-								<span className="sm:hidden">🛡️</span>
+								<IconUserShield className="sm:hidden" />
 							</span>
 						)}
 
@@ -610,7 +611,7 @@ export default function QueuePage({
 								onClick={() => setDeletePracticeConfirmOpen(true)}
 								className="text-sm font-bold text-red-600 hover:text-white hover:bg-red-500 border border-th hover:border-th-primary transition-colors px-2 sm:px-3 py-1.5 rounded-lg cursor-pointer"
 							>
-								<span className="sm:hidden">🗑️</span>
+								<IconTrash className="sm:hidden" />
 								<span className="hidden sm:inline">End Practice</span>
 							</button>
 						)}
@@ -620,8 +621,9 @@ export default function QueuePage({
 							onClick={onOpenThemes}
 							className="flex items-center gap-2 text-sm font-medium text-th-muted hover:text-th-primary border border-th hover:border-th-primary px-2 sm:px-3 py-1.5 rounded-lg cursor-pointer transition-all duration-200 hover:bg-th-primary/5 hover:-translate-y-0.5 hover:shadow-sm"
 						>
-							<span className="sm:hidden">🎨</span>
-							<span className="hidden sm:inline">🎨 Themes</span>
+							<IconPalette className="sm:hidden text-th-primary" />
+							<IconPalette className="hidden sm:inline text-th-primary" />
+							<span className="hidden sm:inline">Themes</span>
 						</button>
 
 						<button

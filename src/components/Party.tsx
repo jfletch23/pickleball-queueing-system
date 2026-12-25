@@ -1,4 +1,6 @@
 // Party lobby row
+
+import { IconArrowNarrowRight, IconCheck, IconX } from "@tabler/icons-react";
 import type { Party, PartyJoinRequest } from "../types";
 
 export function PartyLobbyRow({
@@ -38,9 +40,10 @@ export function PartyLobbyRow({
 				<button
 					type="button"
 					onClick={() => onEnterQueue(lobby._id)}
-					className="bg-th-primary px-3 py-2 rounded-xl text-xs font-bold transition-colors cursor-pointer transition-all duration-200 hover:bg-th-primary/5 hover:-translate-y-0.5 hover:shadow-sm"
+					className="flex items-center bg-th-primary px-3 py-2 rounded-xl text-xs font-bold transition-colors cursor-pointer transition-all duration-200 hover:bg-th-primary/5 hover:-translate-y-0.5 hover:shadow-sm"
 				>
-					Enter Queue →
+					<span>Enter Queue</span>
+					<IconArrowNarrowRight />
 				</button>
 			)}
 
@@ -161,14 +164,14 @@ export function PartyLobbyRow({
 								onClick={() => onAccept(lobby._id, req.id)}
 								className="text-xs font-bold text-green-700 bg-green-100 hover:bg-green-200 px-2.5 py-1 rounded-full transition-colors"
 							>
-								✓
+								<IconCheck />
 							</button>
 							<button
 								type="button"
 								onClick={() => onReject(lobby._id, req.id)}
 								className="text-xs font-bold text-red-700 bg-red-100 hover:bg-red-200 px-2.5 py-1 rounded-full transition-colors"
 							>
-								✕
+								<IconX />
 							</button>
 						</div>
 					))}

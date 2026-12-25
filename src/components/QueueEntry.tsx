@@ -1,3 +1,4 @@
+import { IconArrowNarrowLeft } from "@tabler/icons-react";
 import type { Court, QueueChip, User } from "@/types";
 
 // Queue entry detail page
@@ -38,9 +39,10 @@ export function QueueEntryDetailView({
 					<button
 						type="button"
 						onClick={onBack}
-						className="text-sm font-semibold text-th-muted hover:text-th-heading transition-colors px-2 py-1 rounded-lg cursor-pointer"
+						className="flex items-center text-sm font-semibold text-th-muted hover:text-th-heading transition-colors px-2 py-1 rounded-lg cursor-pointer"
 					>
-						← Queue
+						<IconArrowNarrowLeft />
+						<span>Queue</span>
 					</button>
 					<div className="flex-1">
 						<h1 className="font-bold text-th-heading text-lg">

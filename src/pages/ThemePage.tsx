@@ -1,3 +1,4 @@
+import { IconArrowNarrowLeft } from "@tabler/icons-react";
 import { THEMES, type ThemeName } from "../types";
 
 interface ThemePageProps {
@@ -19,9 +20,10 @@ export default function ThemePage({
 					<button
 						type="button"
 						onClick={onBack}
-						className="text-th-muted hover:text-th-heading transition-colors p-1 rounded-lg cursor-pointer"
+						className="flex items-center text-th-muted hover:text-th-heading transition-colors p-1 rounded-lg cursor-pointer"
 					>
-						← Back
+						<IconArrowNarrowLeft />
+						<span>Back</span>
 					</button>
 					<h1 className="text-lg font-bold text-th-heading">Themes</h1>
 				</div>
