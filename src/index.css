@@ -36,6 +36,8 @@
 	--th-queue-banner-text: #894b00;
 	--th-court-open-bg: #f3f4f6;
 	--th-court-open-text: #6a7282;
+	--th-leave-party-bg: #ef4444;
+	--th-leave-party-bg-hover: #b91c1c;
 }
 
 [data-theme="dark"] {
@@ -69,6 +71,8 @@
 	--th-queue-banner-text: #ffd230;
 	--th-court-open-bg: #253142;
 	--th-court-open-text: #ffffff;
+	--th-leave-party-bg: #b91c1c;
+	--th-leave-party-bg-hover: #7f1d1d;
 }
 
 [data-theme="ocean"] {
@@ -102,6 +106,8 @@
 	--th-queue-banner-text: #894b00;
 	--th-court-open-bg: #f3f4f6;
 	--th-court-open-text: #6a7282;
+	--th-leave-party-bg: #ef4444;
+	--th-leave-party-bg-hover: #b91c1c;
 }
 
 [data-theme="sunset"] {
@@ -135,6 +141,8 @@
 	--th-queue-banner-text: #894b00;
 	--th-court-open-bg: #f3f4f6;
 	--th-court-open-text: #6a7282;
+	--th-leave-party-bg: #ff637e;
+	--th-leave-party-bg-hover: #ec003f;
 }
 
 /* ── Base styles ───────────────────────────────────────────────── */
@@ -248,5 +256,12 @@
 		background-color: var(--th-queue-banner-bg);
 		border-color: var(--th-queue-banner-border);
 		color: var(--th-queue-banner-text);
+	}
+
+	.leave-party-btn {
+		background-color: var(--th-leave-party-bg);
+	}
+	.leave-party-btn:hover {
+		background-color: var(--th-leave-party-bg-hover);
 	}
 }
