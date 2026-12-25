@@ -30,8 +30,8 @@ Coming soon
 
 # Future Work
 
+- Fix how party looks in different themes
 - Add more tabler icons instead of emojis throughout the app
-- Make alert modals instead of using window.alert
 - Add max username length and make sure truncation works with it in both desktop and mobile mode
 - Add confirmation dialog to leave practice button on mobile since it doesn't say the word leave
 - Possibly send a message when the user has been rejected from a party (note case where user is rejected because party is full)

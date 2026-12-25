@@ -86,6 +86,13 @@ export type DashboardWithPartiesState = z.infer<
 	typeof DashboardWithPartiesSchema
 >;
 
+//Not necessary to use Zod for this type, just need it in multiple files so putting it in this types file
+export type ErrorModalState = {
+	title?: string;
+	message: string;
+	resolve?: () => void;
+} | null;
+
 //Not using Zod for theme stuff because it does not come from server is just overkill
 //The different types of themes along with info about them such as a description and an array of swatches
 export type ThemeName = "forest" | "dark" | "ocean" | "sunset";

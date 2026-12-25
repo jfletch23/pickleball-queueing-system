@@ -2,7 +2,8 @@ import { useCallback, useEffect, useLayoutEffect, useState } from "react";
 import LoginPage from "@/pages/LoginPage";
 import QueuePage from "@/pages/QueuePage";
 import ThemePage from "@/pages/ThemePage";
-import type { ThemeName, User } from "@/types";
+import type { ErrorModalState, ThemeName, User } from "@/types";
+import { ErrorModal } from "./components/ErrorModal";
 
 //Authenticated Page can either be queue page or themes page, login page is excluded since it is not an authenticated page
 type Page = "queue" | "themes";
@@ -14,7 +15,8 @@ export default function App() {
 	const [numCourts, setNumCourts] = useState<number>(4);
 	//Loading useState since I am doing a fetch request
 	const [loading, setLoading] = useState(true);
-
+	//Use state for error modal
+	const [error, setError] = useState<ErrorModalState>(null);
 	//Use state for which authenticated page is being displayed to the user
 	//Since this is a single page app with only ~3 pages I am not using React router and just using a useState to toggle between what content is displayed
 	const [authenticatedPage, setAuthenticatedPage] = useState<Page>("queue");
@@ -49,10 +51,15 @@ export default function App() {
 				if (error.message === "Not authenticated") {
 					setUser(null);
 				} else {
-					window.alert("Server error");
+					//Display error modal with the following message
+					setError({
+						message: `Error fetching user's auth status see messsage: ${error.message}`,
+					});
 				}
 			} else {
-				window.alert("Unknown error occurred");
+				setError({
+					message: "Error fetching user's auth status, no error message found",
+				});
 			}
 		} finally {
 			//Finally block always runs even if an error is caught
@@ -121,12 +128,17 @@ export default function App() {
 		setPracticeCode(null);
 		//Changes session cookie on server by doing this POST request
 		try {
-			await fetch("/api/logout", { method: "POST" });
+			const logout = await fetch("/api/logout", { method: "POST" });
+			if (!logout.ok) {
+				throw new Error(`Logging out has status of ${logout.status}`);
+			}
 		} catch (error) {
 			if (error instanceof Error) {
-				window.alert(`Error logging user out: ${error.message}`);
+				setError({
+					message: `Error logging user out, see message: ${error.message}`,
+				});
 			} else {
-				window.alert("Error logging user out");
+				setError({ message: "Error logging user out, no error message found" });
 			}
 		}
 		//Same concept as above, change local storage value to current timestamp and listener will cause checkAuthStatus to be called
@@ -169,18 +181,18 @@ export default function App() {
 
 	if (loading) {
 		return <p>Loading...</p>;
-	} else {
-		if (user !== null && practiceCode !== null) {
-			if (authenticatedPage === "themes") {
-				return (
+	}
+
+	return (
+		<>
+			{user !== null && practiceCode !== null ? (
+				authenticatedPage === "themes" ? (
 					<ThemePage
 						current={theme}
 						onSelect={handleSelectTheme}
 						onBack={() => setAuthenticatedPage("queue")}
 					/>
-				);
-			} else if (authenticatedPage === "queue") {
-				return (
+				) : (
 					<QueuePage
 						user={user}
 						practiceCode={practiceCode}
@@ -188,10 +200,16 @@ export default function App() {
 						onLogout={handleLogout}
 						onOpenThemes={() => setAuthenticatedPage("themes")}
 					/>
-				);
-			}
-		} else {
-			return <LoginPage onEnter={handleEnter} />;
-		}
-	}
+				)
+			) : (
+				<LoginPage onEnter={handleEnter} />
+			)}
+			<ErrorModal
+				open={error !== null}
+				title={error?.title}
+				message={error?.message}
+				onClose={() => setError(null)}
+			/>
+		</>
+	);
 }

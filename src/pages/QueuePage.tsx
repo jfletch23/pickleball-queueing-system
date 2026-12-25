@@ -1,4 +1,7 @@
 import { useEffect, useMemo, useRef, useState } from "react";
+import { ConfirmModal } from "@/components/ConfirmModal.tsx";
+import { ErrorModal } from "@/components/ErrorModal.tsx";
+import { useBlockingAlert } from "@/useBlockingAlert.ts";
 import { CourtAdminView, CourtCard } from "../components/Court.tsx";
 import { PartyLobbyRow } from "../components/Party.tsx";
 import {
@@ -45,6 +48,10 @@ export default function QueuePage({
 	const [now, setNow] = useState(Date.now());
 	//Loading state for displaying a spinner when state is loading
 	const [loading, setLoading] = useState(true);
+	//Special handlers for using a blocking alert modal to replicate blocking behavior of window.alert
+	const { title, message, showAlert, handleClose } = useBlockingAlert();
+	const [deletePracticeConfirmOpen, setDeletePracticeConfirmOpen] =
+		useState(false);
 	//State for selected queue chip when clicking on a queue chip to get the detailed full page view of the queue chip
 	const [selectedEntryId, setSelectedEntryId] = useState<string | null>(null);
 	//Similar to the above state but used for clicking on a court to get the detailed full page view of that court
@@ -107,12 +114,13 @@ export default function QueuePage({
 			setLoading(false);
 		},
 		onPartyState: applyPartyState,
-		onDeleted: () => {
-			window.alert("This practice was ended.");
+		onDeleted: async () => {
+			//Note usage of await here because I want this to be blocking so it doesn't immediately do onLogout switching screens before the user reads the modal
+			await showAlert("Alert", "This practice was ended.");
 			onLogout();
 		},
 		onError: (error) => {
-			window.alert(`There was an error with the websocket: ${error}`);
+			showAlert("Error", `There was an error with the websocket: ${error}`);
 		},
 	});
 
@@ -126,8 +134,9 @@ export default function QueuePage({
 			});
 			const data = await res.json();
 			if (!res.ok) {
-				window.alert(data?.error ?? "Something went wrong, please try again.");
-				return;
+				throw new Error(
+					`Something went wrong while fetching at route ${path}, response has status of ${res.status} and response body has: ${data?.error ?? "error not found in response body"}`,
+				);
 			}
 			//Using Zod for parsing and validation to turn datatype any into DashboardState datatype
 			const state = DashboardStateSchema.parse(data);
@@ -135,9 +144,15 @@ export default function QueuePage({
 			applyState(state);
 		} catch (error) {
 			if (error instanceof Error) {
-				window.alert(error.message);
+				showAlert(
+					"Error",
+					`Error with POST function in QueuePage.tsx, see message: ${error.message}`,
+				);
 			} else {
-				window.alert("Could not reach the server.");
+				showAlert(
+					"Error",
+					"Error with POST function in QueuePage.tsx, no message found",
+				);
 			}
 		}
 	}
@@ -155,17 +170,24 @@ export default function QueuePage({
 			);
 			const data = await res.json();
 			if (!res.ok) {
-				window.alert(data?.error ?? "Something went wrong, please try again.");
-				return;
+				throw new Error(
+					`Something went wrong while fetching at route ${path}, response has status of ${res.status} and response body has: ${data?.error ?? "error not found in response body"}`,
+				);
 			}
 			//Zod for validation and parsing to change data from any type to PartyState type
 			const partyState = PartyStateSchema.parse(data);
 			applyPartyState(partyState);
-		} catch (err) {
-			if (err instanceof Error) {
-				window.alert(`Could not reach server. ${err.message}`);
+		} catch (error) {
+			if (error instanceof Error) {
+				showAlert(
+					"Error",
+					`Error with party POST function in QueuePage.tsx, see message: ${error.message}`,
+				);
 			} else {
-				window.alert("An unknown error has occured");
+				showAlert(
+					"Error",
+					"Error with party POST function in QueuePage.tsx, no error message found",
+				);
 			}
 		}
 	}
@@ -192,17 +214,21 @@ export default function QueuePage({
 			);
 			const data = await response.json();
 			if (!response.ok) {
-				window.alert(data?.error ?? "There was an error creating the party");
-				return;
+				throw new Error(
+					`Creating the party responded with a status of ${response.status} and response body has an error message of: ${data?.error ?? "no error message found"}`,
+				);
 			}
 			//Zod for validation and parsing to change data from any type to PartyState type
 			const partyState = PartyStateSchema.parse(data);
 			applyPartyState(partyState);
 		} catch (error) {
 			if (error instanceof Error) {
-				window.alert(`Error creating the party: ${error.message}`);
+				showAlert(
+					"Error",
+					`Error creating the party, see message: ${error.message}`,
+				);
 			} else {
-				window.alert("Error creating the party");
+				showAlert("Error", "Error creating the party, no error message found");
 			}
 		}
 	}
@@ -230,19 +256,24 @@ export default function QueuePage({
 			);
 			const data = await response.json();
 			if (!response.ok) {
-				window.alert(
-					data?.error ?? "There was an error accepting the party join request",
+				throw new Error(
+					`Accepting party join request responded with status of ${response.status} and body had message of: ${data?.error ?? "no message found"}`,
 				);
-				return;
 			}
 			//Zod for validation and parsing to change data from any type to PartyState type
 			const partyState = PartyStateSchema.parse(data);
 			applyPartyState(partyState);
 		} catch (error) {
 			if (error instanceof Error) {
-				window.alert(`Error accepting party request: ${error.message}`);
+				showAlert(
+					"Error",
+					`Error accepting party request, see message here: ${error.message}`,
+				);
 			} else {
-				window.alert("Error accepting the party request");
+				showAlert(
+					"Error",
+					"Error accepting party join request, no error message found",
+				);
 			}
 		}
 	}
@@ -262,19 +293,24 @@ export default function QueuePage({
 			);
 			const data = await response.json();
 			if (!response.ok) {
-				window.alert(
-					data?.error ?? "There was an error rejecting the party join request",
+				throw new Error(
+					`Rejecting party join request responded with status of ${response.status} and body had message of: ${data?.error ?? "no message found"}`,
 				);
-				return;
 			}
 			//Zod for validation and parsing to change data from any type to PartyState type
 			const partyState = PartyStateSchema.parse(data);
 			applyPartyState(partyState);
 		} catch (error) {
 			if (error instanceof Error) {
-				window.alert(`Error rejecting party request: ${error.message}`);
+				showAlert(
+					"Error",
+					`Error rejecting party request, see message here: ${error.message}`,
+				);
 			} else {
-				window.alert("Error rejecting party request");
+				showAlert(
+					"Error",
+					"Error rejecting party join request, no error message found",
+				);
 			}
 		}
 	}
@@ -299,8 +335,9 @@ export default function QueuePage({
 			);
 			const data = await response.json();
 			if (!response.ok) {
-				window.alert(data?.error ?? "There was an error enqueuing the party");
-				return;
+				throw new Error(
+					`Enqueuing party responded with ${response.status} and error message of: ${data?.error ?? "no error message found"}`,
+				);
 			}
 			const combinedState = DashboardWithPartiesSchema.parse(data);
 			//Need to call applyPartyState to update state with 1 less party (just how the current system is working on the server, may change to make party lobby persist in the future)
@@ -308,24 +345,21 @@ export default function QueuePage({
 			applyState(combinedState.state);
 		} catch (error) {
 			if (error instanceof Error) {
-				window.alert(
+				showAlert(
+					"Error",
 					`Error enqueueing party into queue chip: ${error.message}`,
 				);
 			} else {
-				window.alert("Error enqueueing party into queue chip");
+				showAlert(
+					"Error",
+					"Error enqueueing party into queue chip: no error message found",
+				);
 			}
 		}
 	}
 
 	//---------Other Handlers-----------
-	async function handleDeletePractice() {
-		//If user does not confirm the end practice, return otherwise if the user confirms end practice continue function execution
-		if (
-			!window.confirm(
-				"End this practice for everyone? This deletes the queue and can't be undone.",
-			)
-		)
-			return;
+	async function confirmDeletePractice() {
 		try {
 			const res = await fetch(`/api/practice/${practiceCode}/delete`, {
 				method: "POST",
@@ -334,13 +368,25 @@ export default function QueuePage({
 			});
 
 			if (!res.ok) {
-				window.alert("Could not end the practice.");
-				return;
+				const data = await res.json();
+				throw new Error(
+					`Deleting practice has response status of ${res.status} and error message of ${data?.error ?? "error message not found"}`,
+				);
 			}
 
 			onLogout();
-		} catch {
-			window.alert("Could not reach the server.");
+		} catch (error) {
+			if (error instanceof Error) {
+				showAlert(
+					"Error",
+					`Deleting practice had the following error: ${error.message}`,
+				);
+			} else {
+				showAlert(
+					"Error",
+					"Error deleting the practice: no error message found",
+				);
+			}
 		}
 	}
 
@@ -365,17 +411,26 @@ export default function QueuePage({
 
 			const data = await res.json();
 			if (!res.ok) {
-				window.alert(
-					data?.error ?? "Something went wrong joining the specific queue chip",
+				throw new Error(
+					`Joining specific queue chip has a status of ${res.status} and a message of: ${data?.error ?? "no message found"}`,
 				);
-				return;
 			}
 			//Update page state
 			//Using Zod for validation and parsing to convert any type into DashboardState type
 			const state = DashboardStateSchema.parse(data);
 			applyState(state);
-		} catch {
-			window.alert("Could not reach server");
+		} catch (error) {
+			if (error instanceof Error) {
+				showAlert(
+					"Error",
+					`Error joining specific queue chip, see message: ${error.message}`,
+				);
+			} else {
+				showAlert(
+					"Error",
+					"Error joining specific queue chip, no error message found",
+				);
+			}
 		}
 	}
 
@@ -452,16 +507,24 @@ export default function QueuePage({
 		);
 		if (selectedCourt !== undefined && selectedCourt.players.length > 0) {
 			return (
-				<CourtAdminView
-					court={selectedCourt}
-					now={now}
-					promotedAdminIds={promotedAdminIds}
-					onBack={() => setSelectedCourtNumber(null)}
-					onEndGame={() => {
-						handleEndGame(selectedCourt._id);
-					}}
-					onMakeAdmin={handleMakeAdmin}
-				/>
+				<>
+					<CourtAdminView
+						court={selectedCourt}
+						now={now}
+						promotedAdminIds={promotedAdminIds}
+						onBack={() => setSelectedCourtNumber(null)}
+						onEndGame={() => {
+							handleEndGame(selectedCourt._id);
+						}}
+						onMakeAdmin={handleMakeAdmin}
+					/>
+					<ErrorModal
+						open={message !== undefined}
+						title={title}
+						message={message}
+						onClose={() => handleClose()}
+					/>
+				</>
 			);
 		}
 	}
@@ -473,19 +536,27 @@ export default function QueuePage({
 		if (selectedEntry !== undefined) {
 			const position = queue.indexOf(selectedEntry) + 1;
 			return (
-				<QueueEntryDetailView
-					entry={selectedEntry}
-					position={position}
-					user={user}
-					isAdmin={isAdmin}
-					userOnCourt={userOnCourt}
-					promotedAdminIds={promotedAdminIds}
-					userInParty={userCurrentPartyLobbyId}
-					onBack={() => setSelectedEntryId(null)}
-					onJoin={() => handleJoinSpecificQueueChip()}
-					onLeave={() => handleLeaveQueueChip()}
-					onMakeAdmin={handleMakeAdmin}
-				/>
+				<>
+					<QueueEntryDetailView
+						entry={selectedEntry}
+						position={position}
+						user={user}
+						isAdmin={isAdmin}
+						userOnCourt={userOnCourt}
+						promotedAdminIds={promotedAdminIds}
+						userInParty={userCurrentPartyLobbyId}
+						onBack={() => setSelectedEntryId(null)}
+						onJoin={() => handleJoinSpecificQueueChip()}
+						onLeave={() => handleLeaveQueueChip()}
+						onMakeAdmin={handleMakeAdmin}
+					/>
+					<ErrorModal
+						open={message !== undefined}
+						title={title}
+						message={message}
+						onClose={() => handleClose()}
+					/>
+				</>
 			);
 		}
 	}
@@ -536,7 +607,7 @@ export default function QueuePage({
 						{isAdmin && (
 							<button
 								type="button"
-								onClick={handleDeletePractice}
+								onClick={() => setDeletePracticeConfirmOpen(true)}
 								className="text-sm font-bold text-red-600 hover:text-white hover:bg-red-500 border border-th hover:border-th-primary transition-colors px-2 sm:px-3 py-1.5 rounded-lg cursor-pointer"
 							>
 								<span className="sm:hidden">🗑️</span>
@@ -779,6 +850,18 @@ export default function QueuePage({
 					</div>
 				)}
 			</main>
+			<ErrorModal
+				open={message !== undefined}
+				title={title}
+				message={message}
+				onClose={() => handleClose()}
+			/>
+			<ConfirmModal
+				open={deletePracticeConfirmOpen}
+				message="Would you like to end this practice? Ending the practice deletes the queue for everyone and cannot be undone."
+				onConfirm={confirmDeletePractice}
+				onCancelFunction={() => setDeletePracticeConfirmOpen(false)}
+			/>
 		</div>
 	);
 }

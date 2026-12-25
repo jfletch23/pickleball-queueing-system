@@ -1,6 +1,7 @@
 import { IconEye, IconEyeOff } from "@tabler/icons-react";
 import { type SubmitEvent, useState } from "react";
-import type { User } from "../types";
+import { ErrorModal } from "@/components/ErrorModal";
+import type { ErrorModalState, User } from "../types";
 
 type AuthMode = "join" | "create";
 
@@ -15,76 +16,115 @@ export default function LoginPage({ onEnter }: LoginPageProps) {
 	const [showPassword, setShowPassword] = useState(false);
 	const [practiceCode, setPracticeCode] = useState("");
 	const [numCourts, setNumCourts] = useState(4);
+	//Use state for displaying error modal, starts at null so modal is not displayed by default
+	const [error, setError] = useState<ErrorModalState>(null);
 
 	async function handleSubmit(e: SubmitEvent<HTMLFormElement>) {
 		e.preventDefault();
 		if (mode === "create") {
-			const create_practice = await fetch("/api/create/practice", {
-				method: "POST",
-				headers: {
-					"Content-Type": "application/json",
-				},
-				body: JSON.stringify({
-					username: username,
-					password: password,
-					numCourts: numCourts,
-				}),
-			});
-			if (create_practice.status === 201) {
-				const practice = await create_practice.json();
-				//Only will be 1 player in the practice players array since just created the practice
-				//Practice.players[0] object includes id, username, password
-				const player = practice.players[0];
-				//By creating a new object I am excluding password and making it an explict User object
-				const user: User = { id: player.id, username: player.username };
-				const code: string = practice.code;
-				onEnter(user, code, numCourts);
-			} else {
-				window.alert("Error creating a new practice, please try again");
+			try {
+				const create_practice = await fetch("/api/create/practice", {
+					method: "POST",
+					headers: {
+						"Content-Type": "application/json",
+					},
+					body: JSON.stringify({
+						username: username,
+						password: password,
+						numCourts: numCourts,
+					}),
+				});
+				if (create_practice.status === 201) {
+					const practice = await create_practice.json();
+					//Only will be 1 player in the practice players array since just created the practice
+					//Practice.players[0] object includes id, username, password
+					const player = practice.players[0];
+					//By creating a new object I am excluding password and making it an explict User object
+					const user: User = { id: player.id, username: player.username };
+					const code: string = practice.code;
+					onEnter(user, code, numCourts);
+				} else {
+					throw new Error(
+						`Create Practice response not 201, status is ${create_practice.status}`,
+					);
+				}
+			} catch (error) {
+				if (error instanceof Error) {
+					//Display the error modal with the following message
+					setError({
+						message: `Error creating a new practice, see message: ${error.message}`,
+					});
+				} else {
+					setError({
+						message: "Error creating a new practice, no error message found",
+					});
+				}
 			}
 		} //end create mode block
 		else if (mode === "join") {
-			const join_practice = await fetch(`/api/practice/${practiceCode}/join`, {
-				method: "POST",
-				headers: {
-					"Content-Type": "application/json",
-				},
-				body: JSON.stringify({ username: username, password: password }),
-			});
-			if (join_practice.status === 400) {
-				const { error } = await join_practice.json();
-				if (error === "Wrong password entered") {
-					window.alert(
-						"Wrong password entered! If you are trying to create an account, this username already exists.",
-					);
-					setPassword("");
+			try {
+				const join_practice = await fetch(
+					`/api/practice/${practiceCode}/join`,
+					{
+						method: "POST",
+						headers: {
+							"Content-Type": "application/json",
+						},
+						body: JSON.stringify({ username: username, password: password }),
+					},
+				);
+				//Creating a new user
+				if (join_practice.status === 201) {
+					const result = await join_practice.json();
+					const user: User = result.user;
+					const code: string = result.code;
+					//Choosing to not use the numCourts useState for consistency since I also don't use the practiceCode useState above with the code variable
+					const courtNum: number = result.numCourts;
+					onEnter(user, code, courtNum);
 				}
-			} else if (join_practice.status === 500) {
-				window.alert("Server error");
+				//Logging in as a pre-existing user
+				else if (join_practice.status === 200) {
+					const output = await join_practice.json();
+					const code: string = output.code;
+					const user: User = output.user;
+					//Choosing to not use the numCourts useState for consistency since I also don't use the practiceCode useState above with the code variable
+					const courtNum: number = output.numCourts;
+					onEnter(user, code, courtNum);
+				} else if (join_practice.status === 400) {
+					const { error } = await join_practice.json();
+					if (error === "Wrong password entered") {
+						setError({
+							title: "Alert",
+							message:
+								"Wrong password entered! If you are trying to create an account, this username already exists.",
+						});
+						setPassword("");
+					} else {
+						throw new Error(error);
+					}
+				} else if (join_practice.status === 404) {
+					setPracticeCode("");
+					throw new Error(
+						`Invalid practice code, join practice has a status of 404`,
+					);
+				} else if (!join_practice.ok) {
+					throw new Error(
+						`Join Practice response not ok, status is ${join_practice.status} `,
+					);
+				}
+			} catch (error) {
+				if (error instanceof Error) {
+					setError({
+						message: `Error joining practice, see message: ${error.message}`,
+					});
+				} else {
+					setError({
+						message: "Error joining practice, no message found",
+					});
+				}
 			}
-			//Creating a new user
-			else if (join_practice.status === 201) {
-				const result = await join_practice.json();
-				const user: User = result.user;
-				const code: string = result.code;
-				//Choosing to not use the numCourts useState for consistency since I also don't use the practiceCode useState above with the code variable
-				const courtNum: number = result.numCourts;
-				onEnter(user, code, courtNum);
-			}
-			//Logging in as a pre-existing user
-			else if (join_practice.status === 200) {
-				const output = await join_practice.json();
-				const code: string = output.code;
-				const user: User = output.user;
-				//Choosing to not use the numCourts useState for consistency since I also don't use the practiceCode useState above with the code variable
-				const courtNum: number = output.numCourts;
-				onEnter(user, code, courtNum);
-			} else if (join_practice.status === 404) {
-				window.alert("Invalid practice code");
-				setPracticeCode("");
-			}
-		}
-	}
+		} //end else block for join mode
+	} //end handle submit function
 
 	return (
 		<div
@@ -262,13 +302,22 @@ export default function LoginPage({ onEnter }: LoginPageProps) {
 						</p>
 					</form>
 				</div>
+				{/*End Card*/}
 
+				{/*Disclaimer Text*/}
 				<p
 					className="text-center text-xs mt-6"
 					style={{ color: "var(--th-login-sub)" }}
 				>
 					Data resets after each practice
 				</p>
+
+				<ErrorModal
+					open={error !== null}
+					title={error?.title}
+					message={error?.message}
+					onClose={() => setError(null)}
+				/>
 			</div>
 		</div>
 	);
