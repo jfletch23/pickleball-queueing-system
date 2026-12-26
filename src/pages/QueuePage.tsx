@@ -79,6 +79,9 @@ export default function QueuePage({
 
 	//Similar to the courts and queue useStates above but for parties, which is the last dynamic state component of the page
 	const [partyLobbies, setPartyLobbies] = useState<Party[]>([]);
+	//Two useRef for comparing new party state to old party state, best to use a useRef instead of a useState since this is behind the scenes no UI update is happening
+	const previousPartyLobbies = useRef<Party[] | null>(null);
+	const cancelledPartyRequestIds = useRef(new Set<string>());
 
 	//Derived state, it is the ID of the queue chip that has the current user, is null if the current user is not in a queue chip
 	const userCurrentQueueChipId =
@@ -110,9 +113,72 @@ export default function QueuePage({
 		}
 	}
 
-	//Similar to above applyState function but for party state, needs to be a separate function because I need to call it separately (see below)
+	//Similar use to above applyState function but for party state, needs to be a separate function because I need to call it separately (see useQueueSocket below)
 	//This goes back to my server architecture of having a separate getDashboardState function from getPartiesState
+	//Also does additional features related to keep tracking of old party state to determine if a join request has been rejected so an alert can be sent to the user
 	function applyPartyState(partyState: PartyState) {
+		//Get current value of useRef previousPartyLobbies
+		const previousParties = previousPartyLobbies.current;
+		//When QueuePage is first rendered, this useRef starts at null (because I initialized it with null) so all of this code is skipped
+		//If previousParties is not null, then it has some previous data to compare to
+		if (previousParties) {
+			//First check if the user is even in a party, do not need to send a rejection alert if the user is now in a party (either created their own or got accepted into a party)
+			const userIsInParty = partyState.parties.some((party) =>
+				party.players.some((player) => player.id === user.id),
+			);
+			//Find method goes through each Party in the array of the previous partyState and returns a Party that meets the matching criteria or returns undefined if no Party in the array meets the matching criteria
+			const rejectedParty = previousParties.find((previousParty) => {
+				//previousParty is type Party
+				//First check if it had a pending request associated with the current user
+				const hadPendingRequest = previousParty.requests.some(
+					(request) => request.id === user.id,
+				);
+				//Look through the current party state and find a specific Party that matches the current one we are checking from the outer find function
+				//Basically a check, does this party still exist?
+				const currentParty = partyState.parties.find(
+					(party) => party._id === previousParty._id,
+				);
+				//If the party still exists, does the current version of this party still have a pending request for the current user?
+				const stillHasPendingRequest = currentParty?.requests.some(
+					(request) => request.id === user.id,
+				);
+
+				//This is the criteria the find method uses to determine whether to the selected Party element in the array should be returned and saved as rejectedParty constant
+				//Can't just return a boolean because need to access for the alert the party leader's name
+				return (
+					//So we want the Party element if:
+					//The user had a pending request out to this party in the last state update
+					//AND
+					//The user no longer has a pending request out to this party in the current state update
+					//AND
+					//The current party still exists (because if the party disbanded that doesn't necessarily mean they have been rejected, their request just kinda ceases to exist)
+					//AND
+					//The user is not currently in a party
+					//AND
+					//The user has not cancelled the join request themselves
+					hadPendingRequest &&
+					!stillHasPendingRequest &&
+					currentParty !== undefined &&
+					//Optional: by commenting this out it means a rejection alert will be sent from rejection on the basis of the party now being full, not necessarily explicitly clicking the reject button on a user
+					//currentParty.players.length < 4 &&
+					!userIsInParty &&
+					!cancelledPartyRequestIds.current.has(previousParty._id)
+				);
+			});
+			//If there is a Party element found, that means the user was rejected from the party and I want to send an alert out to them
+			if (rejectedParty) {
+				//I believe party leader is always Party.players[0]
+				const partyLeaderName = rejectedParty.players[0]?.username ?? "unknown";
+				showAlert(
+					"Alert",
+					`Your request to join ${partyLeaderName}'s party was rejected.`,
+				);
+			}
+		} //end if block checking that useRef is not null
+
+		//Update current attribute on the useRef to be the current party state
+		previousPartyLobbies.current = partyState.parties;
+		//Update the useState used for displaying the party state
 		setPartyLobbies(partyState.parties);
 	}
 
@@ -248,7 +314,14 @@ export default function QueuePage({
 	}
 
 	function handleCancelPartyJoinRequest(partyId: string) {
-		party_post(partyId, "request/cancel", { playerId: user.id });
+		//This useRef is used for determining whether to send an alert to the user saying they have been rejected from the party
+		//Without knowing whether the user cancelledit themselves a cancellation looks the same as a rejection
+		//So this useRef tells us that the user cancelled the request themselves by adding the ID of the party into a Set
+		//Once the request to the endpoint has been processed and any opportunity to potentially send an alert to the user has passed, then delete the ID from the set so a later rejection to this same party can still alert the user
+		cancelledPartyRequestIds.current.add(partyId);
+		party_post(partyId, "request/cancel", { playerId: user.id }).finally(() =>
+			cancelledPartyRequestIds.current.delete(partyId),
+		);
 	}
 
 	async function handleAcceptPartyJoinRequest(
