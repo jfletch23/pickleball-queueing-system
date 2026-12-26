@@ -60,9 +60,9 @@ export function PartyLobbyRow({
 		<button
 			type="button"
 			onClick={onCancelRequest}
-			className="px-3 py-2 rounded-xl text-xs font-semibold text-th-muted border border-th hover:bg-red-50 hover:text-red-600 hover:border-red-200 transition-colors cursor-pointer"
+			className="px-2.5 py-2 rounded-xl text-xs font-semibold text-white leave-party-btn border border-th hover:border-th-primary transition-colors cursor-pointer transition-all duration-200 hover:-translate-y-0.5 hover:shadow-sm"
 		>
-			Pending…
+			Cancel Pending Request
 		</button>
 	) : canJoin && !isFull ? (
 		<button
