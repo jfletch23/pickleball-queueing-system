@@ -30,8 +30,8 @@ Coming soon
 
 # Future Work
 
-- Fix party join requests visible to everyone, not just party leader
 - Fix Pending... in party join request not clear it is a button you can click to cancel your outgoing request
+- Fix username border too long for shorter usernames in nav bar on mobile
 - Consider making separate alert for when party disbands (everyone leaves) causing pending request to be deleted because right now there is no alert
 - Consider making separate alert for when party request is denied due to party being full, right now there is an alert but it does not specify user was denied because party reached capacity
 - Allow parties to enqueue into specific queue chips that have space

@@ -118,7 +118,7 @@ export function PartyLobbyRow({
 						</span>
 
 						{/* Red badge for pending requests (owner only) */}
-						{isUserLobby && pendingRequests.length > 0 && (
+						{isPartyLeader && pendingRequests.length > 0 && (
 							<span className="w-4 h-4 rounded-full bg-red-500 text-white text-[9px] font-black flex items-center justify-center shrink-0">
 								{pendingRequests.length}
 							</span>
@@ -151,7 +151,7 @@ export function PartyLobbyRow({
 			</div>
 
 			{/* Pending join requests, visible to the party owner only */}
-			{isUserLobby && pendingRequests.length > 0 && (
+			{isPartyLeader && pendingRequests.length > 0 && (
 				<div className="mt-3 pt-3 border-t border-th space-y-2">
 					<div className="text-xs font-bold text-th-heading">
 						{pendingRequests.length} join request
