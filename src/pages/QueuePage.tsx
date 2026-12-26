@@ -1,4 +1,10 @@
-import { IconPalette, IconTrash, IconUserShield } from "@tabler/icons-react";
+import {
+	IconLogout,
+	IconPalette,
+	IconTrash,
+	IconUserShield,
+	IconX,
+} from "@tabler/icons-react";
 import { useEffect, useMemo, useRef, useState } from "react";
 import { ConfirmModal } from "@/components/ConfirmModal.tsx";
 import { ErrorModal } from "@/components/ErrorModal.tsx";
@@ -51,7 +57,10 @@ export default function QueuePage({
 	const [loading, setLoading] = useState(true);
 	//Special handlers for using a blocking alert modal to replicate blocking behavior of window.alert
 	const { title, message, showAlert, handleClose } = useBlockingAlert();
+	//States for opening confirm modal for deleting or leaving practice
 	const [deletePracticeConfirmOpen, setDeletePracticeConfirmOpen] =
+		useState(false);
+	const [leavePracticeConfirmOpen, setLeavePracticeConfirmOpen] =
 		useState(false);
 	//State for selected queue chip when clicking on a queue chip to get the detailed full page view of the queue chip
 	const [selectedEntryId, setSelectedEntryId] = useState<string | null>(null);
@@ -626,11 +635,14 @@ export default function QueuePage({
 
 						<button
 							type="button"
-							onClick={onLogout}
-							className="text-sm font-medium text-th-muted hover:text-red-500 transition-colors px-2 py-1.5"
+							onClick={() => setLeavePracticeConfirmOpen(true)}
+							className="text-sm font-medium text-th-muted hover:text-red-500 transition-colors px-2 py-1.5 border border-th hover:border-th-primary rounded-lg cursor-pointer transition-all duration-200 hover:-translate-y-0.5 hover:shadow-sm"
 						>
-							<span className="sm:hidden cursor-pointer">✕</span>
-							<span className="hidden sm:inline cursor-pointer">Leave</span>
+							<IconX className="sm:hidden" />
+							<span className="items-center hidden sm:flex gap-2">
+								<IconLogout className="text-th-primary" />
+								<span>Log out</span>
+							</span>
 						</button>
 					</div>
 				</div>
@@ -861,6 +873,12 @@ export default function QueuePage({
 				message="Would you like to end this practice? Ending the practice deletes the queue for everyone and cannot be undone."
 				onConfirm={confirmDeletePractice}
 				onCancelFunction={() => setDeletePracticeConfirmOpen(false)}
+			/>
+			<ConfirmModal
+				open={leavePracticeConfirmOpen}
+				message="Are you sure you want to log out?"
+				onConfirm={onLogout}
+				onCancelFunction={() => setLeavePracticeConfirmOpen(false)}
 			/>
 		</div>
 	);
