@@ -774,6 +774,12 @@ export async function createParty(req, res) {
 			createdAt: new Date(),
 		});
 
+		//Player has created a party now, so cancel their requests to every other party
+		await parties.updateMany(
+			{ practiceCode: code },
+			{ $pull: { requests: { playerId: pid } } },
+		);
+
 		//Get updated state of parties and broadcast it to other users using websocket
 		const partyState = await getPartiesState(req.practice, req.params.code);
 		broadcast(code, { type: "party_state", partyState });

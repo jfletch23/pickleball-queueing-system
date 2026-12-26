@@ -30,7 +30,6 @@ Coming soon
 
 # Future Work
 
-- When user creates a new party it should remove any outgoing pending requests they have
 - Fix party join requests visible to everyone, not just party leader
 - Fix Pending... in party join request not clear it is a button you can click to cancel your outgoing request
 - Consider making separate alert for when party disbands (everyone leaves) causing pending request to be deleted because right now there is no alert
@@ -42,3 +41,4 @@ Coming soon
 - Handle what happens to parties once they are playing
 - Add in skill level
 - Improve seed data
+- Consider adding confirmation dialog when creating a party while you have outgoing request(s) informing the user their outgoing request(s) will be removed when they create a new party
