@@ -1,6 +1,11 @@
 @import "tailwindcss";
 @import "@fontsource-variable/inter";
 
+/* Custom breakpoint for md in tailwind so iPad Mini and Galaxy Tab S9 are encompassed by md instead of being treated as sm */
+/* Goes from 48 rem (768 pixels) -> 43.75 rem (700 pixels) */
+@theme {
+	--breakpoint-md: 43.75rem;
+}
 /* ── App themes ─────────────────────────────────────────────────────────── */
 /* Square brackets mean an HTML attribute selector. so any HTML elements that have a data-theme attribute equal to forest will have these styles applied */
 /* In the app themes section we are assigning hex color codes to our CSS variables */

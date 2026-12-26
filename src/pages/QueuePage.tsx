@@ -650,7 +650,8 @@ export default function QueuePage({
 			{/* Header */}
 			<header className="bg-th-header shadow-sm sticky top-0 z-10 border-b border-th">
 				<div className="max-w-6xl mx-auto px-4 h-16 flex items-center gap-4">
-					<div className="hidden sm:flex items-center gap-2 flex-1">
+					{/* Hidden on phones and tablets */}
+					<div className="hidden md:max-lg:hidden sm:flex items-center gap-2 flex-1">
 						<img
 							src="/pickleball-bat-and-ball-free-vector.jpg"
 							alt="Pickleball"
@@ -663,7 +664,8 @@ export default function QueuePage({
 
 					<div className="flex flex-1 min-w-0 sm:flex-none items-center gap-1.5 sm:gap-2">
 						<div className="sm:flex mr-auto items-center gap-1.5 px-3 py-1.5 bg-th-primary-light rounded-lg">
-							<span className="hidden sm:flex text-xs font-medium text-th-primary-light">
+							{/* Word Practice is hidden on phones and tablets */}
+							<span className="hidden sm:flex md:max-lg:hidden text-xs font-medium text-th-primary-light">
 								Practice
 							</span>
 							<span className="font-mono font-bold text-th-primary tracking-widest text-sm">
@@ -673,15 +675,16 @@ export default function QueuePage({
 
 						{isAdmin && (
 							<span>
-								<span className="hidden sm:inline text-xs font-bold text-th-primary-light bg-th-primary-light px-2 py-1 rounded-full">
+								{/* Word Admin is replaced by IconUserShield on phones and tablets */}
+								<span className="hidden md:max-lg:hidden sm:inline text-xs font-bold text-th-primary-light bg-th-primary-light px-2 py-1 rounded-full">
 									Admin
 								</span>
-								<IconUserShield className="sm:hidden" />
+								<IconUserShield className="sm:hidden md:max-lg:inline" />
 							</span>
 						)}
 
 						{/* Username */}
-						<span className="text-sm font-medium text-th-body flex-1 min-w-0 truncate px-2 sm:px-3 py-1.5 rounded-lg border border-th">
+						<span className="text-sm font-medium text-th-body sm:flex-1 min-w-0 truncate px-2 sm:px-3 py-1.5 rounded-lg border border-th">
 							{user.username}
 						</span>
 
